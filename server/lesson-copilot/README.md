@@ -1,6 +1,6 @@
-# AI 备课搭档（lesson-copilot）· Day 1
+# AI 备课搭档（lesson-copilot）· Day 2
 
-面向 Cyberport「智賦香江」教育與文化創意賽道·场景13（智能課件與教學設計）。当前完成模块 1–2，示例章节为人教版七年级上册「一元一次方程」。
+面向 Cyberport「智賦香江」教育與文化創意賽道·场景13（智能課件與教學設計）。当前完成：课标条目库、教学设计生成（Day 1），课标对应表、三层作业、前测/中测/后测诊断（Day 2）。示例章节为人教版七年级上册「一元一次方程」。
 
 ## 目录
 
@@ -11,6 +11,10 @@
 | `schema.js` | 教学设计输出 schema（`lesson-design/v1`）与校验器 `validateLessonDesign()` |
 | `lesson-design.js` | 教学设计生成器 `generateLessonDesign()` |
 | `templates/yiyuan-yici-fangcheng.js` | 离线手写模板（一元一次方程） |
+| `homework.js` | 三层作业（基础 / 提高 / 拓展）生成 `generateHomework()` 与层级推荐 `recommendTier()` |
+| `diagnostics.js` | 前测 / 中测 / 后测 `generateDiagnostics()` 与评分 `scoreDiagnostic()` |
+| `mapping.js` | 课标对应表 `buildCurriculumMapping()`，导出 `toJson` / `toCsv` / `toMarkdown` |
+| `checks.js` | 公共工具：课标 id 清洗、方程答案代入核算、作答解析 |
 | `*.test.mjs` | 测试 |
 
 ## 课标条目库
@@ -40,6 +44,43 @@ console.log(design.mode, design.objectives)
 node -e "import('./server/lesson-copilot/lesson-design.js').then(async m => console.log(JSON.stringify(await m.generateLessonDesign({chapter:'一元一次方程'}), null, 2)))"
 ```
 
+## Day 2：作业、诊断与课标对应表
+
+```js
+import { buildOfflineLessonDesign } from './server/lesson-copilot/lesson-design.js'
+import { generateHomework } from './server/lesson-copilot/homework.js'
+import { generateDiagnostics, scoreDiagnostic } from './server/lesson-copilot/diagnostics.js'
+import { buildCurriculumMapping, toCsv, toMarkdown } from './server/lesson-copilot/mapping.js'
+
+const input = { chapter: '一元一次方程', learnerProfile: { level: 'intermediate' } }
+const diagnostics = generateDiagnostics(input)                       // 前测/中测/后测，每段 ≥3 题
+const pre = scoreDiagnostic(diagnostics, 'pre', { 'PRE-1': 'C', 'PRE-4': 'x = 10' })
+const homework = await generateHomework(input, { diagnosticResults: pre })
+console.log(homework.recommendation)                                 // { tier: 'basic', reason: '前测得分率 40%…' }
+
+const mapping = buildCurriculumMapping({ design: buildOfflineLessonDesign(input), homework, diagnostics })
+console.log(mapping.summary)                                         // missingBothCount 应为 0
+console.log(toMarkdown(mapping))                                     // 或 toCsv(mapping, { bom: true }) 供 Excel 打开
+```
+
+### 三层作业（`homework.js`，`homework/v1`）
+
+- 基础 / 提高 / 拓展三层，每层 ≥3 题，每题含 `answer`、`solution`、`curriculumIds`；方程类题目带 `check: { equation, solution, variable? }`，测试会代入核算。
+- **层级推荐**：先按学情 `level`（basic→基础，intermediate→提高，advanced→拓展）给出初判；若传入诊断结果，则按得分率覆盖：< 60% 基础，60%–85% 提高，≥ 85% 拓展。传入多次诊断时以最新一次（后测 > 中测 > 前测）为准。`recommendation.basis` 标明依据。
+- **LLM 模式**：配置 LLM 后经 `server/llm/provider.js` 生成；课标库不存在的 id 被移除并标记 `unverified`；`check` 代入不成立的题目被剔除并写入 `warnings`；没有 `check` 的题目标记 `answerChecked: false`；任一层级不足 3 题则回退离线题库。
+
+### 诊断（`diagnostics.js`，`diagnostics/v1`）
+
+- 前测（已有基础：方程的意义、方程的解、等式的基本性质）5 题，中测（移项、去括号、去分母）4 题，后测（列方程解决实际问题并检验合理性）4 题。题型：`number`（填数值）/ `choice`（单选）/ `judge`（是/否）。
+- `scoreDiagnostic(diagnostics, phase, responses)` 返回得分、得分率、等级（needs-support / on-track / mastered）、`suggestedTier` 以及按课标条目汇总的薄弱点 `weakCurriculumIds`。数值作答兼容 `x = 4`、`28/3` 等写法。
+- 诊断目前只有离线题库（不走 LLM）。
+
+### 课标对应表（`mapping.js`，`curriculum-mapping/v1`）
+
+- 每行：`{itemType, itemId, text, curriculumIds, clauseExcerpts, unverified, group?}`，覆盖教学目标、重点、难点、例题、作业、诊断题；`clauseExcerpts` 与 `curriculumIds` 一一对应（原文前 40 字）。
+- `coverage`：每条课标被多少项、哪些类型覆盖；`summary` 给出已映射数、unverified 数、缺少映射且未标记数（`missingBothCount`，必须为 0）及未覆盖的课标条目。
+- 示例章节当前结果：40 项，39 项已映射，1 项 unverified（学情输入的易错点），7 条课标全部被覆盖。
+
 ## 两种模式
 
 - **LLM 模式**（`mode: "llm"`）：设置了 `LLM_API_URL` 与 `LLM_API_KEY`（可选 `LLM_MODEL`、`LLM_TIMEOUT_MS`）时，经 `server/llm/provider.js` 生成。输出中课标库不存在的 id 会被移除并写入 `warnings`；输出不符合 schema 时自动回退离线模式。
@@ -55,4 +96,6 @@ npm test                                         # 全量
 node --test server/lesson-copilot/*.test.mjs     # 仅本模块
 ```
 
-测试覆盖：schema 合法性、每个目标/例题都有课标 id 或 unverified 标记、无环境变量时离线模式可用、例题答案代入方程自动核算、LLM 输出清洗与回退。
+测试覆盖：schema 合法性、每个目标/例题/作业/诊断题都有课标 id 或 unverified 标记、无环境变量时离线模式可用、例题/作业/诊断题答案代入方程自动核算、前测得分改变作业层级、对应表中缺少映射且未标记的项为 0、离线输出确定、LLM 输出清洗与回退。
+
+> 注意：全量 `npm test` 会改写 `server/evidence-data/traces.json` 与 `server/store.json`，提交前请 `git checkout -- server/evidence-data/traces.json server/store.json`。
