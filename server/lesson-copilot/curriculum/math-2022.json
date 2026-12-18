@@ -1,0 +1,164 @@
+{
+  "schemaVersion": "curriculum-store/v1",
+  "standard": {
+    "title": "义务教育数学课程标准（2022年版）",
+    "issuer": "中华人民共和国教育部",
+    "notice": "教材〔2022〕2号",
+    "url": "http://www.moe.gov.cn/srcsite/A26/s8001/202204/W020220510531636118932.pdf",
+    "noticeUrl": "http://www.moe.gov.cn/srcsite/A26/s8001/202204/t20220420_619921.html",
+    "versionNote": "教育部通知页标注此数学课标 PDF“以此为准2022年5月9日”。页码：printedPage 为课标正文印刷页码，pdfPage 为该 PDF 文件中的页序。",
+    "scopeNote": "仅收录与人教版七年级上册「一元一次方程」直接相关的条目。7～9年级在2022年版课标中称“第四学段”（不是第三学段）。",
+    "retrievedAt": "2026-12-18"
+  },
+  "clauses": [
+    {
+      "id": "M22-4-GOAL-01",
+      "kind": "stage-goal",
+      "stage": "第四学段（7～9年级）",
+      "strand": "学段目标",
+      "text": "会用代数式、方程、不等式、函数等描述现实问题中的数量关系和变化规律，形成合适的运算思路解决问题；形成抽象能力、模型观念，进一步发展运算能力。",
+      "source": {
+        "document": "《义务教育数学课程标准（2022年版）》，中华人民共和国教育部制定",
+        "section": "二、课程目标 ·（二）学段目标 · 4. 第四学段（7～9年级）",
+        "printedPage": 14,
+        "pdfPage": 21,
+        "url": "http://www.moe.gov.cn/srcsite/A26/s8001/202204/W020220510531636118932.pdf"
+      },
+      "verified": true,
+      "verificationMethod": "逐字转录自教育部官网 PDF（扫描件，无文本层）对应页面的渲染图像，2026-12-18 人工核对",
+      "tags": [
+        "模型观念",
+        "运算能力",
+        "抽象能力"
+      ],
+      "excerpt": true,
+      "excerptNote": "原文为一整段，此处截取与一元一次方程直接相关的连续片段，未改动任何字词"
+    },
+    {
+      "id": "M22-4-ALG-EQ-01",
+      "kind": "content-requirement",
+      "stage": "第四学段（7～9年级）",
+      "strand": "数与代数 · 方程与不等式",
+      "text": "能根据现实情境理解方程的意义，能针对具体问题列出方程；理解方程解的意义，经历估计方程解的过程。",
+      "source": {
+        "document": "《义务教育数学课程标准（2022年版）》，中华人民共和国教育部制定",
+        "section": "四、课程内容 · 第四学段 · 【内容要求】· 2. 方程与不等式 ·（1）方程与方程组 · ①",
+        "printedPage": 56,
+        "pdfPage": 63,
+        "url": "http://www.moe.gov.cn/srcsite/A26/s8001/202204/W020220510531636118932.pdf"
+      },
+      "verified": true,
+      "verificationMethod": "逐字转录自教育部官网 PDF（扫描件，无文本层）对应页面的渲染图像，2026-12-18 人工核对；内容要求①②⑧另与天津市教育考试研究所转载文本（http://www.tjeer.cn/edu_research_detail/827）交叉比对一致",
+      "tags": [
+        "方程的意义",
+        "列方程",
+        "方程的解"
+      ]
+    },
+    {
+      "id": "M22-4-ALG-EQ-02",
+      "kind": "content-requirement",
+      "stage": "第四学段（7～9年级）",
+      "strand": "数与代数 · 方程与不等式",
+      "text": "掌握等式的基本性质；能解一元一次方程和可化为一元一次方程的分式方程。",
+      "source": {
+        "document": "《义务教育数学课程标准（2022年版）》，中华人民共和国教育部制定",
+        "section": "四、课程内容 · 第四学段 · 【内容要求】· 2. 方程与不等式 ·（1）方程与方程组 · ②",
+        "printedPage": 56,
+        "pdfPage": 63,
+        "url": "http://www.moe.gov.cn/srcsite/A26/s8001/202204/W020220510531636118932.pdf"
+      },
+      "verified": true,
+      "verificationMethod": "逐字转录自教育部官网 PDF（扫描件，无文本层）对应页面的渲染图像，2026-12-18 人工核对；内容要求①②⑧另与天津市教育考试研究所转载文本（http://www.tjeer.cn/edu_research_detail/827）交叉比对一致",
+      "tags": [
+        "等式的基本性质",
+        "解一元一次方程"
+      ]
+    },
+    {
+      "id": "M22-4-ALG-EQ-08",
+      "kind": "content-requirement",
+      "stage": "第四学段（7～9年级）",
+      "strand": "数与代数 · 方程与不等式",
+      "text": "能根据具体问题的实际意义，检验方程解的合理性。",
+      "source": {
+        "document": "《义务教育数学课程标准（2022年版）》，中华人民共和国教育部制定",
+        "section": "四、课程内容 · 第四学段 · 【内容要求】· 2. 方程与不等式 ·（1）方程与方程组 · ⑧",
+        "printedPage": 56,
+        "pdfPage": 63,
+        "url": "http://www.moe.gov.cn/srcsite/A26/s8001/202204/W020220510531636118932.pdf"
+      },
+      "verified": true,
+      "verificationMethod": "逐字转录自教育部官网 PDF（扫描件，无文本层）对应页面的渲染图像，2026-12-18 人工核对；内容要求①②⑧另与天津市教育考试研究所转载文本（http://www.tjeer.cn/edu_research_detail/827）交叉比对一致",
+      "tags": [
+        "检验",
+        "解的合理性"
+      ]
+    },
+    {
+      "id": "M22-4-ALG-EQ-REQ-01",
+      "kind": "academic-requirement",
+      "stage": "第四学段（7～9年级）",
+      "strand": "数与代数 · 方程与不等式",
+      "text": "能根据具体问题中的数量关系列出方程，理解方程的意义；认识方程解的意义，经历估计方程解的过程；掌握等式的基本性质，能运用等式的基本性质进行等式的变形；能根据等式的基本性质解一元一次方程和可化为一元一次方程的分式方程",
+      "source": {
+        "document": "《义务教育数学课程标准（2022年版）》，中华人民共和国教育部制定",
+        "section": "四、课程内容 · 第四学段 · 【学业要求】· 2. 方程与不等式 ·（1）方程与方程组",
+        "printedPage": 59,
+        "pdfPage": 66,
+        "url": "http://www.moe.gov.cn/srcsite/A26/s8001/202204/W020220510531636118932.pdf"
+      },
+      "verified": true,
+      "verificationMethod": "逐字转录自教育部官网 PDF（扫描件，无文本层）对应页面的渲染图像，2026-12-18 人工核对",
+      "tags": [
+        "列方程",
+        "等式的变形",
+        "解一元一次方程"
+      ],
+      "excerpt": true,
+      "excerptNote": "原文为一整段，此处截取与一元一次方程直接相关的连续片段，未改动任何字词"
+    },
+    {
+      "id": "M22-4-ALG-EQ-REQ-02",
+      "kind": "academic-requirement",
+      "stage": "第四学段（7～9年级）",
+      "strand": "数与代数 · 方程与不等式",
+      "text": "能根据具体问题的实际意义，检验方程的解是否合理。建立模型观念。",
+      "source": {
+        "document": "《义务教育数学课程标准（2022年版）》，中华人民共和国教育部制定",
+        "section": "四、课程内容 · 第四学段 · 【学业要求】· 2. 方程与不等式 ·（1）方程与方程组",
+        "printedPage": 59,
+        "pdfPage": 66,
+        "url": "http://www.moe.gov.cn/srcsite/A26/s8001/202204/W020220510531636118932.pdf"
+      },
+      "verified": true,
+      "verificationMethod": "逐字转录自教育部官网 PDF（扫描件，无文本层）对应页面的渲染图像，2026-12-18 人工核对",
+      "tags": [
+        "检验",
+        "模型观念"
+      ],
+      "excerpt": true,
+      "excerptNote": "原文为一整段，此处截取与一元一次方程直接相关的连续片段，未改动任何字词"
+    },
+    {
+      "id": "M22-4-ALG-EQ-TIP-01",
+      "kind": "teaching-tip",
+      "stage": "第四学段（7～9年级）",
+      "strand": "数与代数 · 方程与不等式",
+      "text": "方程与不等式的教学。应当让学生经历对现实问题中量的分析，借助用字母表达的未知数，建立两个量之间关系的过程，知道方程或不等式是现实问题中含有未知数的等量关系或不等关系的数学表达；引导学生关注用字母表示一元二次方程的系数，感悟用字母表示的求根公式的意义，体会算术与代数的差异。",
+      "source": {
+        "document": "《义务教育数学课程标准（2022年版）》，中华人民共和国教育部制定",
+        "section": "四、课程内容 · 第四学段 · 【教学提示】· 方程与不等式的教学",
+        "printedPage": 62,
+        "pdfPage": 69,
+        "url": "http://www.moe.gov.cn/srcsite/A26/s8001/202204/W020220510531636118932.pdf"
+      },
+      "verified": true,
+      "verificationMethod": "逐字转录自教育部官网 PDF（扫描件，无文本层）对应页面的渲染图像，2026-12-18 人工核对",
+      "tags": [
+        "教学提示",
+        "算术与代数的差异"
+      ]
+    }
+  ]
+}
