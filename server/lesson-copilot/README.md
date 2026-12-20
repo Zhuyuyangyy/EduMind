@@ -1,6 +1,6 @@
-# AI 备课搭档（lesson-copilot）· Day 2
+# AI 备课搭档（lesson-copilot）· Day 3
 
-面向 Cyberport「智賦香江」教育與文化創意賽道·场景13（智能課件與教學設計）。当前完成：课标条目库、教学设计生成（Day 1），课标对应表、三层作业、前测/中测/后测诊断（Day 2）。示例章节为人教版七年级上册「一元一次方程」。
+面向 Cyberport「智賦香江」教育與文化創意賽道·场景13（智能課件與教學設計）。当前完成：课标条目库、教学设计生成（Day 1），课标对应表、三层作业、前测/中测/后测诊断（Day 2），可编辑 PPTX 课件导出（Day 3）。示例章节为人教版七年级上册「一元一次方程」。
 
 ## 目录
 
@@ -14,6 +14,8 @@
 | `homework.js` | 三层作业（基础 / 提高 / 拓展）生成 `generateHomework()` 与层级推荐 `recommendTier()` |
 | `diagnostics.js` | 前测 / 中测 / 后测 `generateDiagnostics()` 与评分 `scoreDiagnostic()` |
 | `mapping.js` | 课标对应表 `buildCurriculumMapping()`，导出 `toJson` / `toCsv` / `toMarkdown` |
+| `pptx-export.js` | 可编辑 PPTX 导出 `exportLessonPptx()`（pptxgenjs），分页计划 `planLessonSlides()` |
+| `export-pptx.mjs` | 示例课件生成脚本（`npm run lesson:pptx`） |
 | `checks.js` | 公共工具：课标 id 清洗、方程答案代入核算、作答解析 |
 | `*.test.mjs` | 测试 |
 
@@ -81,6 +83,32 @@ console.log(toMarkdown(mapping))                                     // 或 toCs
 - `coverage`：每条课标被多少项、哪些类型覆盖；`summary` 给出已映射数、unverified 数、缺少映射且未标记数（`missingBothCount`，必须为 0）及未覆盖的课标条目。
 - 示例章节当前结果：40 项，39 项已映射，1 项 unverified（学情输入的易错点），7 条课标全部被覆盖。
 
+## Day 3：可编辑 PPTX 课件导出
+
+```js
+import { exportLessonPptx } from './server/lesson-copilot/pptx-export.js'
+
+// design / homework / diagnostics / mapping 可传入已生成的结果；缺省部分按离线模式补全
+const { buffer, slides } = await exportLessonPptx(
+  { design, homework, diagnostics, mapping },
+  { outputPath: 'output/lesson-copilot/my-lesson.pptx' },   // 可选：同时写文件（自动建目录）
+)
+// buffer: Node Buffer（.pptx）；slides: [{ section, title, kind, estimatedHeight }]
+```
+
+生成示例课件（人教版七年级上册「一元一次方程」，离线、确定性）：
+
+```bash
+npm run lesson:pptx                       # 写到 output/lesson-copilot/yiyuan-yici-fangcheng.pptx（output/ 已加入 .gitignore）
+npm run lesson:pptx -- /tmp/demo.pptx     # 自定义输出路径
+```
+
+- **章节顺序**：封面 → 教学目标（附课标 id）→ 教学重难点（含突破策略）→ 教学过程（各环节时长、对应目标）→ 例题精讲（含解答）→ 课前前测 → 三层作业（含推荐层级与答案）→ 中测 / 后测 → 课标对应表（表格）→ 课堂小结。每个章节至少 1 页，示例共 17 页。
+- **可编辑**：全部为文本框和原生表格，不嵌入图片，可直接在 PowerPoint / WPS 中修改；16:9 版式。
+- **中文字体**：所有文字设置 `Microsoft YaHei`（同时写入 latin / ea 字体与主题字体），缺字体的电脑会由 PowerPoint / WPS 自动回退到系统中文字体；文本语言标记为 `zh-CN`。
+- **分页与防溢出**：按字号估算行数（中文/全角 1em、其他字符 0.55em，行高按 1.32×字号×行距，偏保守），超出正文区（5.55in）自动续页，标题加「（1/2）」；同一题目（题干 + 答案 + 课标）尽量不拆页，单段超过一页时按字数硬切；课标对应表按估算行高分页（不依赖 pptxgenjs 的 autoPage）。这是估算而非排版引擎，若改用更大字号或更窄字体请在 PowerPoint 中复核。
+- 作业层级：若生成作业时传入了诊断结果，封面、作业页与小结会显示推荐层级及原因；示例脚本用一组前测作答（3/5，60%）得到「提高」层。
+
 ## 两种模式
 
 - **LLM 模式**（`mode: "llm"`）：设置了 `LLM_API_URL` 与 `LLM_API_KEY`（可选 `LLM_MODEL`、`LLM_TIMEOUT_MS`）时，经 `server/llm/provider.js` 生成。输出中课标库不存在的 id 会被移除并写入 `warnings`；输出不符合 schema 时自动回退离线模式。
@@ -96,6 +124,6 @@ npm test                                         # 全量
 node --test server/lesson-copilot/*.test.mjs     # 仅本模块
 ```
 
-测试覆盖：schema 合法性、每个目标/例题/作业/诊断题都有课标 id 或 unverified 标记、无环境变量时离线模式可用、例题/作业/诊断题答案代入方程自动核算、前测得分改变作业层级、对应表中缺少映射且未标记的项为 0、离线输出确定、LLM 输出清洗与回退。
+测试覆盖：schema 合法性、每个目标/例题/作业/诊断题都有课标 id 或 unverified 标记、无环境变量时离线模式可用、例题/作业/诊断题答案代入方程自动核算、前测得分改变作业层级、对应表中缺少映射且未标记的项为 0、离线输出确定、LLM 输出清洗与回退；PPTX：是合法 zip 且含 `ppt/slides/*.xml`、页数与章节计划一致、章节标题 / 课标 id / 作业答案以可编辑文本出现、不含图片、所有形状在幻灯片边界内、长内容自动续页、两次生成的幻灯片 XML 完全一致（测试自带极简 zip 读取，不依赖第三方包）。
 
 > 注意：全量 `npm test` 会改写 `server/evidence-data/traces.json` 与 `server/store.json`，提交前请 `git checkout -- server/evidence-data/traces.json server/store.json`。

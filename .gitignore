@@ -24,3 +24,6 @@ Thumbs.db
 *.zip
 *.tgz
 !vendor/*.tgz
+
+# Generated exports
+output/
