@@ -12,6 +12,7 @@ const { requestLessonJson } = await import('./generation.js')
 
 const knownCurriculumIds = getClauseIds()
 const sampleInput = {
+  language: 'zh',
   textbookVersion: '人教版',
   grade: '七年级上册',
   chapter: '一元一次方程',

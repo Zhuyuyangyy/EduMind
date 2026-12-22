@@ -14,6 +14,7 @@ const { getClauseIds } = await import('./curriculum/index.js')
 
 const knownIds = new Set(getClauseIds())
 const input = {
+  language: 'zh',
   textbookVersion: '人教版',
   grade: '七年级上册',
   chapter: '一元一次方程',

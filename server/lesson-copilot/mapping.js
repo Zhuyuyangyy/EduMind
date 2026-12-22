@@ -2,7 +2,7 @@
 // 把教学设计（+ 作业 + 诊断）中的每一项展开成一行：{itemType, itemId, text, curriculumIds, clauseExcerpts, unverified}，
 // 并按课标条目汇总覆盖情况。导出 JSON / CSV / Markdown。
 
-import { getClauses } from './curriculum/index.js'
+import { getClauses, curriculumEvidence } from './curriculum/index.js'
 import { clauseExcerpt } from './checks.js'
 
 export const MAPPING_SCHEMA_VERSION = 'curriculum-mapping/v1'
@@ -14,6 +14,8 @@ export const ITEM_TYPE_LABELS = {
   homework: '作业',
   diagnostic: '诊断题',
 }
+
+export const EN_ITEM_TYPE_LABELS = { objective: 'Learning objective', keyPoint: 'Key concept', difficulty: 'Learning challenge', activity: 'Learning activity', example: 'Worked example', homework: 'Homework', diagnostic: 'Assessment' }
 
 function row(itemType, itemId, text, item, extra = {}) {
   const curriculumIds = Array.isArray(item.curriculumIds) ? [...item.curriculumIds] : []
@@ -47,15 +49,25 @@ export function buildCurriculumMapping({ design, homework, diagnostics, rows: su
     }
   }
 
-  const coverage = getClauses().map(clause => {
+  const packId = design.input?.curriculumPack
+  for (const item of rows) {
+    const evidence = curriculumEvidence(item, packId)
+    item.unverified = evidence.status !== 'verified'
+    item.curriculumEvidence = evidence
+    item.clauseExcerpts = item.curriculumIds.map(id => {
+      const clause = evidence.clauses.find(c => c.id === id)
+      return clause?.verified ? clause.text.slice(0, 40) + (clause.text.length > 40 ? '…' : '') : 'Unverified — pending source verification'
+    })
+  }
+  const coverage = getClauses(packId).map(clause => {
     const hits = rows.filter(r => r.curriculumIds.includes(clause.id))
     const byType = {}
     for (const hit of hits) byType[hit.itemType] = (byType[hit.itemType] || 0) + 1
     return {
       clauseId: clause.id,
       kind: clause.kind,
-      section: clause.source.section,
-      excerpt: clauseExcerpt(clause.id),
+      section: clause.source?.section,
+      excerpt: clause.verified ? clause.text.slice(0, 40) : 'Planned / pending source verification',
       verified: clause.verified,
       itemCount: hits.length,
       byType,
@@ -66,6 +78,8 @@ export function buildCurriculumMapping({ design, homework, diagnostics, rows: su
   const missingBoth = rows.filter(r => r.curriculumIds.length === 0 && !r.unverified)
   return {
     schemaVersion: MAPPING_SCHEMA_VERSION,
+    language: design.input?.language || 'en',
+    curriculumPack: packId || 'cn-math-2022',
     chapter: design.input?.chapter,
     rows,
     coverage,
@@ -94,7 +108,7 @@ export function toCsv(mapping, { bom = false } = {}) {
   const header = ['itemType', 'itemTypeLabel', 'group', 'itemId', 'text', 'curriculumIds', 'clauseExcerpts', 'unverified']
   const lines = [header.join(',')]
   for (const r of mapping.rows) {
-    lines.push([r.itemType, ITEM_TYPE_LABELS[r.itemType], r.group || '', r.itemId, r.text, r.curriculumIds.join(' | '), r.clauseExcerpts.join(' | '), r.unverified].map(csvCell).join(','))
+    lines.push([r.itemType, (mapping.language === 'zh' ? ITEM_TYPE_LABELS : EN_ITEM_TYPE_LABELS)[r.itemType], r.group || '', r.itemId, r.text, r.curriculumIds.join(' | '), r.clauseExcerpts.join(' | '), r.unverified].map(csvCell).join(','))
   }
   return `${bom ? '\uFEFF' : ''}${lines.join('\n')}\n`
 }
@@ -102,6 +116,10 @@ export function toCsv(mapping, { bom = false } = {}) {
 const mdCell = value => String(value ?? '').replace(/\|/g, '\\|').replace(/\n/g, ' ')
 
 export function toMarkdown(mapping) {
+  if (mapping.language !== 'zh') {
+    const s = mapping.summary
+    return [`# Curriculum alignment: ${mdCell(mapping.chapter || '')}`, '', `${s.totalItems} items; ${s.mappedItems} mapped; ${s.unverifiedItems} Unverified. Coverage ${s.coveredClauseCount}/${s.totalClauseCount}.`, '', '## Item alignment', '', '| Type | Group | ID | Content | Curriculum IDs | Original quotation | Evidence |', '| --- | --- | --- | --- | --- | --- | --- |', ...mapping.rows.map(r => `| ${EN_ITEM_TYPE_LABELS[r.itemType]} | ${mdCell(r.group || '')} | ${mdCell(r.itemId)} | ${mdCell(r.text)} | ${r.curriculumIds.map(mdCell).join('<br>')} | ${r.clauseExcerpts.map(mdCell).join('<br>')} | ${r.unverified ? 'Unverified' : 'Verified'} |`), '', '## Curriculum coverage', '', ...mapping.coverage.map(c => `${c.clauseId}: ${c.itemCount} items — ${mdCell(c.excerpt)}`), ''].join('\n')
+  }
   const out = [`# 课标对应表：${mapping.chapter || ''}`, '']
   const s = mapping.summary
   out.push(`共 ${s.totalItems} 项，已映射 ${s.mappedItems} 项，未核实（unverified）${s.unverifiedItems} 项，缺少映射且未标记 ${s.missingBothCount} 项；课标条目覆盖 ${s.coveredClauseCount}/${s.totalClauseCount}。`, '')

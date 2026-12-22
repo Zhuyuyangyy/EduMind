@@ -5,7 +5,9 @@
 
 import { offlineMode, requestLessonJson } from './generation.js'
 import { checkAnswer, mergeAnswerReports, validateAnswerItems } from './answer-validation.js'
-import { getClauses, getClauseIds } from './curriculum/index.js'
+import { verificationReport } from './review.js'
+import { getClauses } from './curriculum/index.js'
+import { bilingualReferences, localizeAnswerItem, tierEnglish, generationPrompt } from './localization.js'
 import { normalizeInput } from './lesson-design.js'
 import { bandForRatio } from './diagnostics.js'
 import { checkEquation, clone, isMappedOrFlagged, isNonEmptyString, sanitizeCurriculumIds } from './checks.js'
@@ -57,11 +59,11 @@ function latestDiagnostic(diagnosticResults) {
  * @param {object} learnerProfile 学情（level: basic | intermediate | advanced）
  * @param {object|object[]} [diagnosticResults] diagnostics.scoreDiagnostic() 的结果
  */
-export function recommendTier(learnerProfile = {}, diagnosticResults = null) {
+export function recommendTier(learnerProfile = {}, diagnosticResults = null, language = 'en') {
   const profileTier = LEVEL_TO_TIER[learnerProfile?.level] || 'improve'
   const diagnostic = latestDiagnostic(diagnosticResults)
   if (!diagnostic) {
-    return { tier: profileTier, label: labelOf(profileTier), basis: 'learnerProfile', reason: `依据学情水平「${learnerProfile?.level || 'intermediate'}」推荐。` }
+    return { tier: profileTier, label: language === 'en' ? tierEnglish[profileTier][0] : labelOf(profileTier), basis: 'learnerProfile', reason: language === 'en' ? `Based on learner readiness: ${learnerProfile?.level || 'intermediate'}.` : `依据学情水平「${learnerProfile?.level || 'intermediate'}」推荐。` }
   }
   const band = bandForRatio(diagnostic.ratio)
   const phaseLabel = { pre: '前测', mid: '中测', post: '后测' }[diagnostic.phase] || '诊断'
@@ -69,20 +71,20 @@ export function recommendTier(learnerProfile = {}, diagnosticResults = null) {
   const changed = band.tier !== profileTier
   return {
     tier: band.tier,
-    label: labelOf(band.tier),
+    label: language === 'en' ? tierEnglish[band.tier][0] : labelOf(band.tier),
     basis: `diagnostic:${diagnostic.phase}`,
     profileTier,
-    reason: `${phaseLabel}得分率 ${pct}%（${diagnostic.score}/${diagnostic.maxScore}），推荐「${labelOf(band.tier)}」层${changed ? `，与学情初判「${labelOf(profileTier)}」不同，以诊断结果为准` : ''}。`,
+    reason: language === 'en' ? `${diagnostic.phase} assessment: ${pct}% (${diagnostic.score}/${diagnostic.maxScore}). Recommend ${tierEnglish[band.tier][0]}; assessment evidence takes priority over the learner profile.` : `${phaseLabel}得分率 ${pct}%（${diagnostic.score}/${diagnostic.maxScore}），推荐「${labelOf(band.tier)}」层${changed ? `，与学情初判「${labelOf(profileTier)}」不同，以诊断结果为准` : ''}。`,
   }
 }
 
 const labelOf = key => TIERS.find(tier => tier.key === key)?.label || key
 
-function skeletonTier(tier, chapter) {
+function skeletonTier(tier, chapter, language) {
   return Array.from({ length: MIN_PROBLEMS_PER_TIER }, (_, i) => ({
     id: `HW-${tier.key[0].toUpperCase()}${i + 1}`,
-    problem: `「${chapter}」${tier.label}题${i + 1}（待教师补充）`,
-    answer: '（待补充）',
+    problem: language === 'en' ? `${chapter}: ${tierEnglish[tier.key][0]} item ${i + 1} (teacher completion required)` : `「${chapter}」${tier.label}题${i + 1}（待教师补充）`,
+    answer: language === 'en' ? 'Teacher completion required' : '（待补充）',
     curriculumIds: [],
     unverified: true,
   }))
@@ -94,7 +96,7 @@ function assemble(input, tiers, mode, warnings, options) {
     ...(mode === 'live' ? { mode, degradationReason: null } : offlineMode()),
     input,
     tiers,
-    recommendation: recommendTier(input.learnerProfile, options.diagnosticResults),
+    recommendation: recommendTier(input.learnerProfile, options.diagnosticResults, input.language),
     warnings,
   }
   homework.validationReport = validateHomeworkAnswers(homework)
@@ -102,22 +104,28 @@ function assemble(input, tiers, mode, warnings, options) {
 }
 
 export function validateHomeworkAnswers(homework) {
-  return mergeAnswerReports(...(homework.tiers || []).map(tier =>
-    validateAnswerItems(tier.problems || [], 'homework', tier.tier, Object.values(BANK).flat()),
+  const report = mergeAnswerReports(...(homework.tiers || []).map(tier =>
+    validateAnswerItems(tier.problems || [], 'homework', tier.tier, bilingualReferences(Object.values(BANK).flat(), 'homework'), homework.input?.curriculumPack),
   ))
+  homework.verificationReport = verificationReport({ homework }, report)
+  return report
 }
 
 /** 确定性离线作业。 */
 export function buildOfflineHomework(rawInput = {}, options = {}, extraWarnings = []) {
   const input = normalizeInput(rawInput)
-  const knownIds = new Set(getClauseIds())
+  const knownIds = new Set(getClauses(input.curriculumPack).filter(clause => clause.verified).map(clause => clause.id))
   const bank = findBank(input.chapter)
   const warnings = [...extraWarnings]
-  if (!bank) warnings.push(`离线模式暂无「${input.chapter || '未指定章节'}」的作业题库，已生成待补充骨架，全部标记 unverified。`)
+  if (!bank) warnings.push(input.language === 'en' ? `No offline question bank for ${input.chapter}; teacher completion required. Alignment is Unverified.` : `离线模式暂无「${input.chapter || '未指定章节'}」的作业题库，已生成待补充骨架，全部标记 unverified。`)
   const tiers = TIERS.map(tier => {
-    const problems = bank ? clone(bank[tier.key]) : skeletonTier(tier, input.chapter || '（未指定章节）')
-    for (const problem of problems) sanitizeCurriculumIds(problem, knownIds)
-    return { tier: tier.key, label: tier.label, goal: tier.goal, problems }
+    const problems = bank ? clone(bank[tier.key]) : skeletonTier(tier, input.chapter, input.language)
+    for (const problem of problems) {
+      if (bank) localizeAnswerItem(problem, input.language, 'homework')
+      sanitizeCurriculumIds(problem, knownIds)
+    }
+    const [label, goal] = input.language === 'en' ? tierEnglish[tier.key] : [tier.label, tier.goal]
+    return { tier: tier.key, label, goal, problems }
   })
   return assemble(input, tiers, 'offline', warnings, options)
 }
@@ -140,23 +148,13 @@ export function validateHomework(homework) {
 }
 
 function buildPrompts(input) {
-  const clauses = getClauses().map(clause => `- ${clause.id}：${clause.text}`).join('\n')
-  const systemPrompt = [
-    '你是一名初中数学教师，为一节课设计分层作业。只输出 JSON 对象，不要输出其他文字。',
-    `输出 {"tiers":{"basic":[...],"improve":[...],"extend":[...]}}，分别对应 基础/提高/拓展，每层至少 ${MIN_PROBLEMS_PER_TIER} 题。`,
-    '每题字段：id, problem, answer, solution, curriculumIds, check。',
-    'check 为 {"equation":"3*x + 2 = 20","solution":6}，equation 只能含数字、x、+ - * / 与括号，solution 为数值，用于自动核算答案。',
-    'curriculumIds 只能使用下列课标条目 id；无法对应时设为 [] 并加 "unverified": true。不要编造课标 id。',
-    clauses,
-  ].join('\n')
-  const userPrompt = `教材版本：${input.textbookVersion}；年级：${input.grade}；章节：${input.chapter}；学情：${JSON.stringify(input.learnerProfile)}`
-  return { systemPrompt, userPrompt }
+  return generationPrompt(input, 'three-tier homework', getClauses(input.curriculumPack), `Return {tiers:{basic:[],improve:[],extend:[]}}, at least ${MIN_PROBLEMS_PER_TIER} per tier; items: id, problem, answer, solution, curriculumIds, check.`)
 }
 
 /** 整理 LLM 输出：清洗课标 id、剔除答案代入不成立的题目；不合规返回 homework = null。 */
 export function normalizeLlmHomework(raw, input, options = {}) {
   if (!raw || typeof raw !== 'object' || !raw.tiers) return { homework: null, errors: ['LLM output has no tiers'] }
-  const knownIds = new Set(getClauseIds())
+  const knownIds = new Set(getClauses(input.curriculumPack).filter(clause => clause.verified).map(clause => clause.id))
   const warnings = []
   const dropped = []
   const rejected = []
@@ -172,20 +170,23 @@ export function normalizeLlmHomework(raw, input, options = {}) {
       if (!problem || typeof problem !== 'object' || !isNonEmptyString(problem.problem)) return
       problem.id = isNonEmptyString(problem.id) ? problem.id : `HW-${tier.key[0].toUpperCase()}${i + 1}`
       if (typeof problem.answer === 'number') problem.answer = String(problem.answer)
+      delete problem.review
       dropped.push(...sanitizeCurriculumIds(problem, knownIds))
-      const result = checkAnswer(problem, Object.values(BANK).flat())
+      const result = checkAnswer(problem, bilingualReferences(Object.values(BANK).flat(), 'homework'))
       if (result.status === 'rejected') {
-        rejected.push({ itemType: 'homework', itemId: problem.id, itemIndex: i, group: tier.key, origin: 'discarded-model-item', ...result })
-        warnings.push(`已剔除答案未通过核算的题目 ${problem.id}：${result.reason}`)
+        rejected.push({ ...validateAnswerItems([problem], 'homework', tier.key, bilingualReferences(Object.values(BANK).flat(), 'homework'), input.curriculumPack).results[0], itemIndex: i, origin: 'discarded-model-item' })
+        warnings.push(input.language === 'en' ? `Blocked item ${problem.id}: ${result.reason}` : `已剔除答案未通过核算的题目 ${problem.id}：${result.reason}`)
         return
       }
       problems.push(problem)
     })
-    return { tier: tier.key, label: tier.label, goal: tier.goal, problems }
+    const [label, goal] = input.language === 'en' ? tierEnglish[tier.key] : [tier.label, tier.goal]
+    return { tier: tier.key, label, goal, problems }
   })
-  if (dropped.length) warnings.push(`已移除课标库中不存在的 id：${[...new Set(dropped)].join('、')}`)
+  if (dropped.length) warnings.push(input.language === 'en' ? `Removed unavailable curriculum IDs: ${[...new Set(dropped)].join(', ')}` : `已移除课标库中不存在的 id：${[...new Set(dropped)].join('、')}`)
   const homework = assemble(input, tiers, 'live', warnings, options)
   homework.validationReport = mergeAnswerReports(homework.validationReport, { results: rejected })
+  homework.verificationReport = verificationReport({ homework }, homework.validationReport)
   const { valid, errors } = validateHomework(homework)
   return { homework: valid ? homework : null, errors, validationReport: homework.validationReport }
 }
@@ -204,8 +205,9 @@ export async function generateHomework(rawInput = {}, options = {}) {
   }
   const { homework, errors, validationReport } = normalizeLlmHomework(result.data, input, options)
   if (!homework) {
-    const fallback = { ...buildOfflineHomework(input, options, [`LLM 作业未通过校验，已回退离线题库：${errors.slice(0, 5).join('; ')}`]), ...offlineMode('invalid-output') }
+    const fallback = { ...buildOfflineHomework(input, options, [input.language === 'en' ? `Model homework failed validation; using offline templates: ${errors.slice(0, 5).join('; ')}` : `LLM 作业未通过校验，已回退离线题库：${errors.slice(0, 5).join('; ')}`]), ...offlineMode('invalid-output') }
     fallback.validationReport = mergeAnswerReports(fallback.validationReport, { results: (validationReport?.results || []).filter(item => item.status !== 'passed').map(item => ({ ...item, origin: 'discarded-model-item' })) })
+    fallback.verificationReport = verificationReport({ homework: fallback }, fallback.validationReport)
     return fallback
   }
   homework.meta = result.meta

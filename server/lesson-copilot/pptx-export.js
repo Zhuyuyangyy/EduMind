@@ -9,7 +9,9 @@ import PptxGenJS from 'pptxgenjs'
 import { buildOfflineLessonDesign, validateDesignAnswers } from './lesson-design.js'
 import { buildOfflineHomework, validateHomeworkAnswers } from './homework.js'
 import { generateDiagnostics, validateDiagnosticAnswers } from './diagnostics.js'
-import { buildCurriculumMapping, ITEM_TYPE_LABELS } from './mapping.js'
+import { buildCurriculumMapping, ITEM_TYPE_LABELS, EN_ITEM_TYPE_LABELS } from './mapping.js'
+import { isApproved, verificationReport } from './review.js'
+import { curriculumEvidence } from './curriculum/index.js'
 import { mergeAnswerReports } from './answer-validation.js'
 import { clone } from './checks.js'
 import { modeLabel, offlineMode } from './generation.js'
@@ -29,6 +31,8 @@ export const SECTIONS = [
   { key: 'mapping', title: '课标对应表' },
   { key: 'summary', title: '课堂小结' },
 ]
+
+const SECTION_EN = { cover: 'Cover', objectives: 'Learning objectives', keyDifficulties: 'Key concepts and challenges', process: 'Learning sequence', examples: 'Worked examples', preTest: 'Before-lesson assessment', homework: 'Differentiated homework', midPostTest: 'During- and after-lesson assessments', mapping: 'Curriculum alignment', summary: 'Lesson summary' }
 
 // ---- 版式常量（英寸） ----
 export const SLIDE = { width: 13.333, height: 7.5 }
@@ -70,7 +74,6 @@ export function estimateParagraphHeight(block, widthIn = BODY_BOX.w) {
 const H = (text) => ({ text, fontSize: 17, bold: true, color: COLORS.primary })
 const P = (text, extra = {}) => ({ text, fontSize: 15, color: COLORS.text, ...extra })
 const S = (text, extra = {}) => ({ text, fontSize: 12.5, color: COLORS.muted, ...extra })
-const ids = list => (list && list.length ? list.join('、') : '（未映射，unverified）')
 
 /** 把块列表按正文区高度切分成若干页；一个「组」（keepTogether）尽量不拆页。 */
 export function paginateBlocks(groups, bodyHeight = BODY_BOX.h - 2 * BODY_INSET) {
@@ -122,79 +125,51 @@ function splitLongBlock(block, bodyHeight) {
 }
 
 // ---- 各章节内容 ----
+const choose = (source, en, zh) => source?.input?.language === 'zh' ? zh : en
+const curriculumLine = (source, item) => `${choose(source, 'Curriculum: ', '课标：')}${curriculumEvidence(item, source.input?.curriculumPack).status !== 'verified' ? 'Unverified' : item.curriculumIds.join(', ')}`
+
 function objectiveGroups(design) {
-  return (design.objectives || []).map(o => [
-    P(`${o.id}【${o.dimension || '目标'}】${o.text}`),
-    S(`课标：${ids(o.curriculumIds)}`),
-  ])
+  return (design.objectives || []).map(o => [P(`${o.id}【${o.dimension || choose(design, 'Objective', '目标')}】${o.text}`), S(curriculumLine(design, o))])
 }
-
 function keyDifficultyGroups(design) {
-  const groups = [[H('教学重点')]]
-  ;(design.keyPoints || []).forEach((k, i) => groups.push([P(`重点${i + 1}：${k.text}`), S(`课标：${ids(k.curriculumIds)}`)]))
-  groups.push([H('教学难点')])
-  ;(design.difficulties || []).forEach((d, i) => groups.push([
-    P(`难点${i + 1}：${d.text}${d.unverified ? '（unverified）' : ''}`),
-    S(`突破策略：${d.strategy || '—'}`, { color: COLORS.text }),
-    S(`课标：${ids(d.curriculumIds)}`),
-  ]))
+  const groups = [[H(choose(design, 'Key concepts', '教学重点'))]]
+  ;(design.keyPoints || []).forEach((k, i) => groups.push([P(`${choose(design, 'Concept ', '重点')}${i + 1}: ${k.text}`), S(curriculumLine(design, k))]))
+  groups.push([H(choose(design, 'Learning challenges', '教学难点'))])
+  ;(design.difficulties || []).forEach((d, i) => groups.push([P(`${choose(design, 'Challenge ', '难点')}${i + 1}: ${d.text}`), S(`${choose(design, 'Strategy: ', '突破策略：')}${d.strategy || '—'}`), S(curriculumLine(design, d))]))
   return groups
 }
-
 function processGroups(design) {
-  const total = (design.activities || []).reduce((s, a) => s + (Number(a.durationMin) || 0), 0)
-  const groups = [[S(`共 ${design.activities?.length || 0} 个环节，合计约 ${total} 分钟`)]]
-  for (const a of design.activities || []) {
-    groups.push([
-      P(`${a.id} ${a.phase} · ${a.title}（${a.durationMin} 分钟）`, { bold: true }),
-      S(a.description, { color: COLORS.text }),
-      S(`对应目标：${(a.objectiveIds || []).join('、') || '—'}`),
-    ])
-  }
+  const groups = []
+  const objectiveIds = new Set(design.objectives.map(item => item.id))
+  for (const a of design.activities || []) groups.push([P(`${a.id} ${a.phase} · ${a.title} (${a.durationMin} ${choose(design, 'min', '分钟')})`, { bold: true }), S(a.description, { color: COLORS.text }), S(`${choose(design, 'Objectives: ', '对应目标：')}${(a.objectiveIds || []).filter(id => objectiveIds.has(id)).join(', ') || '—'}`)])
   return groups
 }
-
 function exampleGroups(design) {
-  return (design.examples || []).map(e => [
-    P(`${e.id}　${e.problem}`, { bold: true }),
-    S(`解：${e.solution}`, { color: COLORS.text }),
-    S(`课标：${ids(e.curriculumIds)}`),
-  ])
+  return (design.examples || []).map(e => [P(`${e.id}　${e.problem}`, { bold: true }), S(`${choose(design, 'Solution: ', '解：')}${e.solution}`, { color: COLORS.text }), S(curriculumLine(design, e))])
 }
-
 function diagnosticGroups(diagnostics, phaseKeys) {
   const groups = []
-  for (const phase of (diagnostics?.phases || []).filter(p => phaseKeys.includes(p.phase))) {
-    groups.push([H(`${phase.label}（${phase.items.length} 题）`), S(phase.purpose || '')])
-    for (const item of phase.items) {
-      groups.push([P(`${item.id}　${item.question}`), S(`答案：${item.answer}　｜　课标：${ids(item.curriculumIds)}`)])
-    }
+  for (const phase of (diagnostics?.phases || []).filter(p => phaseKeys.includes(p.phase) && p.items.length)) {
+    groups.push([H(`${phase.label} (${phase.items.length} ${choose(diagnostics, 'items', '题')})`), S(phase.purpose || '')])
+    for (const item of phase.items) groups.push([P(`${item.id}　${item.question}`), S(`${choose(diagnostics, 'Answer: ', '答案：')}${item.answer}　｜　${curriculumLine(diagnostics, item)}`)])
   }
   return groups
 }
-
 function homeworkGroups(homework) {
   const groups = []
-  if (homework?.recommendation) groups.push([S(`推荐层级：${homework.recommendation.label || homework.recommendation.tier}。${homework.recommendation.reason || ''}`, { color: COLORS.accent })])
   for (const tier of homework?.tiers || []) {
-    groups.push([H(`${tier.label}层（${tier.problems.length} 题）${tier.goal ? '：' + tier.goal : ''}`)])
-    for (const p of tier.problems) {
-      groups.push([P(`${p.id}　${p.problem}`), S(`答案：${p.answer}　｜　课标：${ids(p.curriculumIds)}`)])
-    }
+    if (!tier.problems.length) continue
+    groups.push([H(choose(homework, `${tier.label} (${tier.problems.length} items): ${tier.goal || ''}`, `${tier.label}层（${tier.problems.length} 题）：${tier.goal || ''}`))])
+    for (const p of tier.problems) groups.push([P(`${p.id}　${p.problem}`), S(`${choose(homework, 'Answer: ', '答案：')}${p.answer}　｜　${curriculumLine(homework, p)}`)])
   }
   return groups
 }
-
 function summaryGroups(design, homework, mapping) {
-  const groups = [[H('本课要点')]]
+  const groups = [[H(choose(design, 'Teacher-approved key concepts', '教师已审批要点'))]]
   ;(design.keyPoints || []).forEach((k, i) => groups.push([P(`${i + 1}. ${k.text}`)]))
-  groups.push([H('解题流程')], [P('审题 → 设未知数 → 找等量关系列方程 → 解方程 → 检验（代入 + 实际意义）→ 作答')])
-  const mistakes = design.input?.learnerProfile?.commonMistakes || []
-  if (mistakes.length) groups.push([H('本班易错点提醒')], [P(mistakes.join('；'))])
-  if (homework?.recommendation) groups.push([H('课后作业')], [P(`建议完成「${homework.recommendation.label || homework.recommendation.tier}」层作业，学有余力者挑战上一层。`)])
   if (mapping?.summary) {
     const s = mapping.summary
-    groups.push([S(`课标覆盖：${s.coveredClauseCount}/${s.totalClauseCount} 条课标被覆盖；${s.mappedItems}/${s.totalItems} 项已映射，${s.unverifiedItems} 项标记 unverified。`)])
+    groups.push([S(choose(design, `Curriculum coverage: ${s.coveredClauseCount}/${s.totalClauseCount}; ${s.unverifiedItems} items Unverified.`, `课标覆盖：${s.coveredClauseCount}/${s.totalClauseCount}；${s.unverifiedItems} 项 Unverified。`))])
   }
   return groups
 }
@@ -211,10 +186,10 @@ const TABLE_CELL_PAD = 0.06
 
 function mappingRowsForTable(mapping) {
   return (mapping?.rows || []).map(r => ({
-    type: (ITEM_TYPE_LABELS[r.itemType] || r.itemType) + (r.group ? `·${r.group}` : ''),
+    type: ((mapping.language === 'zh' ? ITEM_TYPE_LABELS : EN_ITEM_TYPE_LABELS)[r.itemType] || r.itemType) + (r.group ? `·${r.group}` : ''),
     id: r.itemId,
     text: r.text,
-    ids: r.curriculumIds.length ? r.curriculumIds.join('\n') : 'unverified',
+    ids: r.unverified ? 'Unverified' : r.curriculumIds.length ? r.curriculumIds.join('\n') : 'Unverified',
   }))
 }
 
@@ -263,24 +238,28 @@ export function paginateTableRows(rows, bodyHeight = BODY_BOX.h - 0.1, warnings 
 
 // ---- 组装 ----
 function resolveSources(sources = {}) {
-  const input = sources.input || sources.design?.input || { chapter: '一元一次方程' }
+  const input = sources.input || sources.design?.input || {}
   const design = clone(sources.design || buildOfflineLessonDesign(input))
   const homework = clone(sources.homework || buildOfflineHomework(input))
   const diagnostics = clone(sources.diagnostics || generateDiagnostics(input))
   const currentReport = mergeAnswerReports(validateDesignAnswers(design), validateHomeworkAnswers(homework), validateDiagnosticAnswers(diagnostics))
   const discarded = [design, homework, diagnostics].flatMap(source => (source.validationReport?.results || []).filter(result => result.origin === 'discarded-model-item'))
   const validationReport = mergeAnswerReports({ results: discarded }, currentReport)
-  design.examples = (design.examples || []).filter(item => item.answerChecked)
-  for (const tier of homework.tiers || []) tier.problems = tier.problems.filter(item => item.answerChecked)
-  for (const phase of diagnostics.phases || []) phase.items = phase.items.filter(item => item.answerChecked)
+  const structuredReport = verificationReport({ design, homework, diagnostics }, validationReport)
+  const approved = (item, input) => isApproved(item, input)
+  for (const [collection, prefix] of [['objectives', 'O'], ['keyPoints', 'K'], ['difficulties', 'D'], ['activities', 'A']]) {
+    design[collection] = (design[collection] || []).map((item, index) => ({ item, id: item.id || `${prefix}${index + 1}` })).filter(({ item }) => approved(item, design.input)).map(({ item, id }) => ({ ...item, id }))
+  }
+  design.examples = (design.examples || []).filter(item => item.answerChecked && approved(item, design.input))
+  for (const tier of homework.tiers || []) tier.problems = tier.problems.filter(item => item.answerChecked && approved(item, homework.input))
+  for (const phase of diagnostics.phases || []) phase.items = phase.items.filter(item => item.answerChecked && approved(item, diagnostics.input))
   const safeMapping = buildCurriculumMapping({ design, homework, diagnostics })
   const keyOf = item => JSON.stringify([item.itemType, item.itemId])
   const currentIds = new Set(currentReport.results.map(keyOf))
   const blocked = new Set(validationReport.results.filter(result => result.status !== 'passed' && (result.origin !== 'discarded-model-item' || !currentIds.has(keyOf(result)))).map(keyOf))
   let mapping = sources.mapping ? clone(sources.mapping) : safeMapping
   mapping.rows = mapping.rows.filter(row => !blocked.has(keyOf(row))).flatMap(row => {
-    if (!['example', 'homework', 'diagnostic'].includes(row.itemType)) return [row]
-    // Never export a stale answer-bearing mapping row over the checked current source.
+    // All mapping content must come from the approved current source, never caller-supplied rows.
     const checkedRow = safeMapping.rows.find(item => keyOf(item) === keyOf(row) && item.group === row.group)
     return checkedRow ? [checkedRow] : []
   })
@@ -295,7 +274,7 @@ function resolveSources(sources = {}) {
     code: offline[0].degradationReason.code,
     message: [...new Set(offline.map(result => result.degradationReason.message))].join('; '),
   } : null
-  return { design, homework, diagnostics, mapping, validationReport, generationModes, mode: offline.length ? 'offline' : 'live', degradationReason }
+  return { design, homework, diagnostics, mapping, validationReport, verificationReport: structuredReport, generationModes, mode: offline.length ? 'offline' : 'live', degradationReason }
 }
 
 /** 生成幻灯片计划（不依赖 pptxgenjs，便于测试分页与边界）。 */
@@ -314,7 +293,7 @@ export function planLessonSlides(sources = {}) {
       estimatedHeight: blocks.reduce((s, b) => s + estimateParagraphHeight(b), 0),
     }))
   }
-  for (const section of SECTIONS) {
+  for (const section of SECTIONS.map(s => ({ ...s, title: choose(design, SECTION_EN[s.key], s.title) }))) {
     switch (section.key) {
       case 'cover': slides.push({ section: 'cover', title: design.input?.chapter || '未命名章节', kind: 'cover' }); break
       case 'objectives': addPaged(section, objectiveGroups(design)); break
@@ -342,22 +321,22 @@ export function planLessonSlides(sources = {}) {
   return { ...resolved, slides, warnings }
 }
 
-function textRuns(blocks) {
+function textRuns(blocks, language) {
   return blocks.map(b => ({
     text: b.text,
     options: {
       fontFace: FONT, fontSize: b.fontSize, bold: !!b.bold, color: b.color,
       breakLine: true, paraSpaceAfter: PARA_GAP_PT, lineSpacingMultiple: LINE_SPACING,
-      lang: 'zh-CN',
+      lang: language,
     },
   }))
 }
 
-function addChrome(pptx, slide, title, footer) {
+function addChrome(pptx, slide, title, footer, language) {
   slide.addShape(pptx.ShapeType.rect, { x: 0, y: 0, w: SLIDE.width, h: 0.12, fill: { color: COLORS.primary }, line: { color: COLORS.primary } })
-  slide.addText(title, { ...TITLE_BOX, fontFace: FONT, lang: 'zh-CN', fontSize: 26, bold: true, color: COLORS.primary, valign: 'middle', fit: 'shrink' })
+  slide.addText(title, { ...TITLE_BOX, fontFace: FONT, lang: language, fontSize: 26, bold: true, color: COLORS.primary, valign: 'middle', fit: 'shrink' })
   slide.addShape(pptx.ShapeType.line, { x: MARGIN_X, y: 1.17, w: SLIDE.width - 2 * MARGIN_X, h: 0, line: { color: COLORS.border, width: 1 } })
-  slide.addText(footer, { ...FOOTER_BOX, fontFace: FONT, lang: 'zh-CN', fontSize: 8, color: COLORS.muted, valign: 'middle', margin: 0, fit: 'shrink' })
+  slide.addText(footer, { ...FOOTER_BOX, fontFace: FONT, lang: language, fontSize: 8, color: COLORS.muted, valign: 'middle', margin: 0, fit: 'shrink' })
 }
 
 /**
@@ -374,9 +353,10 @@ export async function exportLessonPptx(sources = {}, options = {}) {
 
   const pptx = new PptxGenJS()
   pptx.layout = 'LAYOUT_WIDE'
-  pptx.author = 'EduMind AI 备课搭档'
-  pptx.company = 'EduMind'
-  pptx.title = `${input.chapter || '课件'} · 教学课件`
+  pptx.author = 'VeriLesson'
+  pptx.company = 'VeriLesson'
+  pptx.title = `${input.chapter || 'Lesson'} · VeriLesson`
+  const language = input.language === 'zh' ? 'zh-CN' : 'en-US'
   pptx.subject = PPTX_EXPORT_VERSION
   pptx.theme = { headFontFace: FONT, bodyFontFace: FONT }
 
@@ -388,31 +368,31 @@ export async function exportLessonPptx(sources = {}, options = {}) {
       slide.addShape(pptx.ShapeType.rect, { x: 0, y: 0, w: 0.35, h: SLIDE.height, fill: { color: COLORS.primary }, line: { color: COLORS.primary } })
       slide.addText(input.chapter || '未命名章节', { x: 1.0, y: 2.0, w: 11.3, h: 1.4, fontFace: FONT, fontSize: 48, bold: true, color: COLORS.primary, fit: 'shrink' })
       slide.addText([input.textbookVersion, input.grade].filter(Boolean).join(' · ') || ' ', { x: 1.0, y: 3.5, w: 11.3, h: 0.6, fontFace: FONT, fontSize: 22, color: COLORS.text })
-      const level = { basic: '基础', intermediate: '中等', advanced: '较好' }[input.learnerProfile?.level] || '中等'
       slide.addText([
-        { text: `学情水平：${level}　｜　推荐作业层级：${homework?.recommendation?.label || '—'}`, options: { breakLine: true } },
-        { text: `课标依据：${design.curriculumSource?.title || '义务教育数学课程标准（2022年版）'}`, options: { breakLine: true } },
-        { text: `${modeLabel(plan)}　｜　EduMind · AI 备课搭档`, options: {} },
-      ], { x: 1.0, y: 4.5, w: 11.3, h: 1.5, fontFace: FONT, fontSize: 14, color: COLORS.muted, valign: 'top', lineSpacingMultiple: 1.3, fit: 'shrink' })
+        { text: 'VeriLesson — From AI-generated to teacher-approved', options: { breakLine: true } },
+        { text: `${choose(design, 'Curriculum pack: ', '课标包：')}${design.curriculumSource?.title || 'Unverified'}${design.curriculumSource?.simulated ? ' — simulated; Planned / pending source verification' : ''}`, options: { breakLine: true } },
+        { text: `${modeLabel(plan)} · ${plan.verificationReport.eligibleCount} ${choose(design, 'teacher-approved items', '项已审批')}`, options: {} },
+      ], { x: 1.0, y: 4.5, w: 11.3, h: 1.5, fontFace: FONT, lang: language, fontSize: 14, color: COLORS.muted, valign: 'top', lineSpacingMultiple: 1.3, fit: 'shrink' })
       slide.addText(modeLabel(plan), { ...FOOTER_BOX, fontFace: FONT, fontSize: 8, color: COLORS.muted, margin: 0, fit: 'shrink' })
       return
     }
-    addChrome(pptx, slide, s.title, `${meta}\n${modeLabel(plan)}`)
+    addChrome(pptx, slide, s.title, `${meta}\n${modeLabel(plan)}`, language)
     if (s.kind === 'table') {
-      const head = TABLE_COLS.map(c => ({ text: c.label, options: { bold: true, color: 'FFFFFF', fill: { color: COLORS.primary } } }))
+      const labels = language === 'en-US' ? ['Type', 'ID', 'Content', 'Curriculum IDs'] : TABLE_COLS.map(c => c.label)
+      const head = labels.map(label => ({ text: label, options: { bold: true, color: 'FFFFFF', fill: { color: COLORS.primary } } }))
       const rows = s.rows.map((r, i) => TABLE_COLS.map(c => ({
         text: r[c.key],
         options: { fill: { color: i % 2 ? 'FFFFFF' : 'F7F9FC' }, color: c.key === 'ids' && r.ids === 'unverified' ? COLORS.accent : COLORS.text },
       })))
       slide.addTable([head, ...rows], {
         x: BODY_BOX.x, y: BODY_BOX.y, w: BODY_BOX.w, h: s.estimatedHeight, colW: TABLE_COLS.map(c => c.w), rowH: s.rowHeights,
-        fontFace: FONT, fontSize: TABLE_FONT, lang: 'zh-CN', valign: 'middle', margin: TABLE_CELL_PAD * 72,
+        fontFace: FONT, fontSize: TABLE_FONT, lang: language, valign: 'middle', margin: TABLE_CELL_PAD * 72,
         border: { type: 'solid', pt: 0.75, color: COLORS.border }, autoPage: false,
       })
     } else {
-      slide.addText(textRuns(s.blocks), { ...BODY_BOX, valign: 'top', fontFace: FONT, margin: BODY_INSET * 72 })
+      slide.addText(textRuns(s.blocks, language), { ...BODY_BOX, valign: 'top', fontFace: FONT, lang: language, margin: BODY_INSET * 72 })
     }
-    if (index === plan.slides.length - 1) slide.addNotes('本课件由 EduMind AI 备课搭档生成，全部内容为可编辑文本，可直接在 PowerPoint / WPS 中修改。')
+    if (index === plan.slides.length - 1) slide.addNotes('VeriLesson — From AI-generated to teacher-approved. Editable text; only approved, verified items included.')
   })
 
   // write({outputType:'nodebuffer'}) 会忽略 compression；stream() 返回 DEFLATE 压缩的 Node Buffer
@@ -423,6 +403,8 @@ export async function exportLessonPptx(sources = {}, options = {}) {
     degradationReason: plan.degradationReason,
     generationModes: plan.generationModes,
     validationReport: plan.validationReport,
+    verificationReport: plan.verificationReport,
+    input,
     warnings: plan.warnings,
     slides: plan.slides.map(({ section, title, kind, estimatedHeight }) => ({ section, title, kind, estimatedHeight })),
   }

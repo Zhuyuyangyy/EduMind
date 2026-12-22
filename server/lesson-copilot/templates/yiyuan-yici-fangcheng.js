@@ -1,7 +1,7 @@
 // 手写离线模板：人教版 七年级上册「一元一次方程」
 // 只引用 curriculum/math-2022.json 中已收录的条目 id；例题答案由测试代入 check.equation 自动核算。
 
-export const CHAPTER_KEYWORDS = ['一元一次方程']
+export const CHAPTER_KEYWORDS = ['一元一次方程', 'Linear equations', 'linear equations', 'Linear equation', 'linear equation']
 
 export const objectives = [
   {

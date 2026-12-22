@@ -1,4 +1,5 @@
 import { checkEquation, parseNumber, solveLinearEquation } from './checks.js'
+import { curriculumEvidence } from './curriculum/index.js'
 
 const normalize = value => String(value ?? '').replace(/\s+/g, '').replace(/[−–]/g, '-').replace(/×/g, '*').replace(/÷/g, '/')
 const questionOf = item => item.question ?? item.problem
@@ -15,7 +16,7 @@ function displayedSolution(solution, variable) {
 }
 
 /** Only a known, hand-checked question or a directly stated equation is verifiable. */
-export function checkAnswer(item, trustedItems = []) {
+function checkDisplayedAnswer(item, trustedItems = []) {
   if (!item || typeof item !== 'object') return { status: 'rejected', reason: 'missing answer item' }
   const trusted = trustedItems.find(reference => normalize(questionOf(reference)) === normalize(questionOf(item)))
   if (trusted) {
@@ -27,6 +28,9 @@ export function checkAnswer(item, trustedItems = []) {
     // Explanations are exported too; do not accept an altered, unverified worked solution.
     if (item.solution !== undefined && trusted.solution !== undefined && normalize(item.solution) !== normalize(trusted.solution)) {
       return { status: 'rejected', reason: 'worked solution differs from the hand-checked solution' }
+    }
+    if (item.explanation !== undefined && normalize(item.explanation) !== normalize(trusted.explanation)) {
+      return { status: 'rejected', reason: 'explanation differs from the hand-checked explanation' }
     }
     if (trusted.check) {
       const checked = checkEquation(trusted.check)
@@ -42,7 +46,7 @@ export function checkAnswer(item, trustedItems = []) {
     return { status: 'unsupported', reason: `no deterministic rule for ${item.type} question` }
   }
   const question = String(questionOf(item) ?? '').trim()
-  const stated = question.match(/^(?:解方程\s*[:：]?|解\s*[:：]?)\s*(.+)$/)?.[1]
+  const stated = question.match(/^(?:解方程\s*[:：]?|解\s*[:：]?|solve(?:\s+the\s+equation)?\s*[:：]?)\s*(.+)$/i)?.[1]
   const equation = stated?.replace(/[,，；;。]?\s*[a-z]\s*=\s*[?？]\s*[。.]?$/, '').replace(/[。.]$/, '').trim()
   if (!equation || equation.split('=').length !== 2) return { status: 'unsupported', reason: 'question is not a directly stated equation or a hand-checked template' }
   const normalizedEquation = equationText(equation)
@@ -71,17 +75,28 @@ export function checkAnswer(item, trustedItems = []) {
   return { status: 'passed', method: 'equation-substitution' }
 }
 
+export function checkAnswer(item, trustedItems = []) {
+  const checked = checkDisplayedAnswer(item, trustedItems)
+  const trusted = trustedItems.find(reference => normalize(questionOf(reference)) === normalize(questionOf(item)))
+  const stated = String(questionOf(item) ?? '').match(/^(?:解方程\s*[:：]?|解\s*[:：]?|solve(?:\s+the\s+equation)?\s*[:：]?)\s*(.+)$/i)?.[1]
+  const equation = trusted?.check?.equation || stated?.replace(/[,，；;。]?\s*[a-z]\s*=\s*[?？]\s*[。.]?$/, '').replace(/[。.]$/, '').trim()
+  const variable = trusted?.check?.variable || [...new Set(equationText(equation || '').match(/[a-z]/g) || [])][0] || 'x'
+  const solved = equation ? solveLinearEquation(equationText(equation), variable) : { ok: false, reason: 'No deterministic equation rule' }
+  const solverResult = { status: solved.ok ? 'solved' : trusted ? 'hand-checked' : 'unverified', equation: equation || null, variable: equation ? variable : null, solution: solved.ok ? solved.solution : null, expectedAnswer: trusted ? (trusted.answer ?? trusted.solution) : solved.ok ? `${variable} = ${solved.solution}` : null, reason: solved.ok ? null : solved.reason }
+  return { ...checked, solverResult }
+}
+
 export function answerReport(results) {
   const passedCount = results.filter(result => result.status === 'passed').length
   return { valid: passedCount === results.length, checkedCount: results.length, passedCount, blockedCount: results.length - passedCount, results }
 }
 
-export function validateAnswerItems(items, itemType, group, trustedItems) {
+export function validateAnswerItems(items, itemType, group, trustedItems, packId) {
   const results = items.map((item, index) => {
     const checked = checkAnswer(item, trustedItems)
     item.answerChecked = checked.status === 'passed'
     item.answerValidation = checked
-    return { itemType, itemId: item.id || `#${index + 1}`, itemIndex: index, group, ...checked }
+    return { itemType, itemId: item.id || `#${index + 1}`, itemIndex: index, group, generatedAnswer: item.answer ?? item.solution ?? null, workedSolution: item.solution ?? item.explanation ?? null, curriculumEvidence: curriculumEvidence(item, packId), verificationStatus: checked.status === 'passed' ? 'passed' : checked.status === 'rejected' ? 'failed' : 'unverified', ...checked }
   })
   return answerReport(results)
 }

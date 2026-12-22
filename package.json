@@ -14,6 +14,7 @@
     "test:navigation": "node --test src/navigation-cleanup.test.mjs",
     "test:chat-api": "node --test server/chat-api.test.mjs",
     "lesson:pptx": "node server/lesson-copilot/export-pptx.mjs",
+    "lesson:review": "node server/lesson-copilot/review-server.mjs",
     "experiment:anomaly": "node experiments/run-anomaly-tests.mjs",
     "experiment:baseline": "node experiments/capture-baseline.mjs",
     "experiment:learning-cycle": "node experiments/run-learning-cycle-cases.mjs",

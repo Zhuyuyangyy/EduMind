@@ -16,6 +16,15 @@ const { generateDiagnostics } = await import('./diagnostics.js')
 const { buildCurriculumMapping } = await import('./mapping.js')
 const { renderLessonResultHtml } = await import('./result-view.js')
 const { OFFLINE_REASONS, requestLessonJson } = await import('./generation.js')
+const { checkLessonSources } = await import('./review-store.js')
+const { verificationReport, reviewLessonItem } = await import('./review.js')
+
+// Existing content/pagination tests now explicitly perform teacher approval before export.
+function approvePassed(sources) {
+  const report = verificationReport(sources, checkLessonSources(sources))
+  for (const item of report.results.filter(r => r.key && r.status === 'passed')) reviewLessonItem(sources, item.key, 'approve', report)
+  return sources
+}
 
 /** 极简 zip 读取（中央目录 + stored/deflate），不依赖第三方包。 */
 function readZip(buffer) {
@@ -53,6 +62,7 @@ const slideXmls = files => [...files.keys()]
 const plainText = xml => [...xml.matchAll(/<a:t>([^<]*)<\/a:t>/g)].map(m => m[1]).join('\n')
 
 const input = {
+  language: 'zh',
   textbookVersion: '人教版',
   grade: '七年级上册',
   chapter: '一元一次方程',
@@ -62,7 +72,7 @@ const design = buildOfflineLessonDesign(input)
 const homework = buildOfflineHomework(input)
 const diagnostics = generateDiagnostics(input)
 const mapping = buildCurriculumMapping({ design, homework, diagnostics })
-const sources = { design, homework, diagnostics, mapping }
+const sources = approvePassed({ design, homework, diagnostics, mapping })
 
 test('pptx: valid zip with ppt/slides/*.xml, slide count matches the section plan', async () => {
   const { buffer, slides } = await exportLessonPptx(sources)
@@ -122,7 +132,7 @@ test('pptx: long content splits across continuation slides', () => {
   const long = Array.from({ length: 30 }, (_, i) => ({
     id: `O${i + 1}`, dimension: '测试', text: '能根据现实情境理解方程的意义，从实际问题中找出等量关系，设未知数列出一元一次方程。'.repeat(2), curriculumIds: ['M22-4-ALG-EQ-01'],
   }))
-  const plan = planLessonSlides({ ...sources, design: { ...design, objectives: long } })
+  const plan = planLessonSlides(approvePassed({ ...sources, design: { ...design, objectives: long } }))
   const objSlides = plan.slides.filter(s => s.section === 'objectives')
   assert.ok(objSlides.length >= 3, `expected ≥3 objective slides, got ${objSlides.length}`)
   assert.match(objSlides[0].title, /（1\/\d+）$/)
@@ -141,7 +151,7 @@ test('pptx: long content splits across continuation slides', () => {
 
 test('pptx: deterministic offline output and optional file write', async () => {
   const a = await exportLessonPptx(sources)
-  const b = await exportLessonPptx({ input })
+  const b = await exportLessonPptx(approvePassed({ design: buildOfflineLessonDesign(input), homework: buildOfflineHomework(input), diagnostics: generateDiagnostics(input) }))
   const xa = slideXmls(readZip(a.buffer))
   const xb = slideXmls(readZip(b.buffer))
   assert.deepEqual(a.slides, b.slides)
@@ -160,7 +170,7 @@ test('pptx: deterministic offline output and optional file write', async () => {
   }
 })
 
-const freshSources = () => ({ design: buildOfflineLessonDesign(input), homework: buildOfflineHomework(input), diagnostics: generateDiagnostics(input) })
+const freshSources = () => approvePassed({ design: buildOfflineLessonDesign(input), homework: buildOfflineHomework(input), diagnostics: generateDiagnostics(input) })
 const allXml = result => slideXmls(readZip(result.buffer)).join('\n')
 
 const badCases = [
@@ -219,6 +229,7 @@ test('T1: actual displayed equation answer wins over a correct but forged check.
   const s = freshSources()
   s.design.examples.push({ id: 'BLOCKED-forged-check', problem: '解方程：2x = 8', solution: 'x = 999', check: { equation: '2*x = 8', solution: 4 }, curriculumIds: [] })
   s.design.examples.push({ id: 'VERIFIED-no-check', problem: '解方程：2x = 8', solution: 'x = 4', curriculumIds: [] })
+  approvePassed(s)
   const result = await exportLessonPptx(s)
   assert.ok(!allXml(result).includes('BLOCKED-forged-check'))
   assert.ok(allXml(result).includes('VERIFIED-no-check'))
@@ -253,7 +264,7 @@ test('T1: fallback reusing an item id preserves discarded evidence and replaces 
   const fallback = await generateHomework(input, { generate: async () => ({ data: raw, fallbackUsed: false }) })
   const mapping = buildCurriculumMapping({ design, homework: raw, diagnostics })
   mapping.rows.find(row => row.itemType === 'homework' && row.itemId === 'HW-B1').text = 'BLOCKED-stale-mapping'
-  const result = await exportLessonPptx({ design, homework: fallback, diagnostics, mapping })
+  const result = await exportLessonPptx(approvePassed({ design, homework: fallback, diagnostics, mapping }))
   const entries = result.validationReport.results.filter(item => item.itemType === 'homework' && item.itemId === 'HW-B1')
   assert.ok(entries.some(item => item.origin === 'discarded-model-item' && item.status === 'rejected'))
   assert.ok(entries.some(item => !item.origin && item.status === 'passed'))
@@ -284,7 +295,7 @@ test('T1: directly stated linear equations support parentheses, fractions and al
     { id: 'VERIFIED-variable', problem: '解方程：2*(a + 1) = 10', solution: 'a = 4', curriculumIds: [] },
   )
   s.homework.tiers[0].problems.push({ id: 'BLOCKED-variable', problem: '解方程：3*x = 12', answer: 'a = 4', curriculumIds: [] })
-  const result = await exportLessonPptx(s)
+  const result = await exportLessonPptx(approvePassed(s))
   assert.ok(allXml(result).includes('VERIFIED-fraction'))
   assert.ok(allXml(result).includes('VERIFIED-variable'))
   assert.ok(!allXml(result).includes('BLOCKED-variable'))
@@ -308,7 +319,9 @@ test('T2: 200 rows plus huge cells preserve every row and character in actual PP
   const rows = Array.from({ length: 200 }, (_, i) => ({ itemType: 'objective', itemId: `ROW-${String(i).padStart(3, '0')}`, text: `内容-${i}-END`, curriculumIds: ['M22-4-ALG-EQ-01'] }))
   rows[73].text = `LONG-START-${'超长表格内容&<>'.repeat(700)}-LONG-END`
   rows[74].itemId = 'LONG-ID-'.repeat(200)
-  rows[75].curriculumIds = Array.from({ length: 150 }, (_, i) => `CLAUSE-${i}`)
+  rows[75].curriculumIds = Array.from({ length: 150 }, () => 'M22-4-ALG-EQ-02')
+  s.design.objectives = rows.map(row => ({ id: row.itemId, text: row.text, curriculumIds: row.curriculumIds }))
+  approvePassed(s)
   s.mapping = { ...buildCurriculumMapping(s), rows }
   const plan = planLessonSlides(s)
   const result = await exportLessonPptx(s)

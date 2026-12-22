@@ -2,10 +2,12 @@
 // 离线、确定性：题目手写，答案由测试代入 check.equation 自动核算；只引用课标库已收录的 id。
 // scoreDiagnostic() 给出得分与等级，前测结果可传给 homework.recommendTier() 改变作业层级推荐。
 
-import { getClauseIds } from './curriculum/index.js'
+import { getClauses } from './curriculum/index.js'
+import { bilingualReferences, localizeAnswerItem, phaseEnglish } from './localization.js'
 import { normalizeInput } from './lesson-design.js'
 import { clone, isMappedOrFlagged, isNonEmptyString, parseNumber, sanitizeCurriculumIds } from './checks.js'
 import { mergeAnswerReports, validateAnswerItems } from './answer-validation.js'
+import { verificationReport } from './review.js'
 import { offlineMode } from './generation.js'
 import * as linearEquationTemplate from './templates/yiyuan-yici-fangcheng.js'
 
@@ -50,12 +52,12 @@ function findBank(chapter) {
   return linearEquationTemplate.CHAPTER_KEYWORDS.some(keyword => chapter.includes(keyword)) ? BANK : null
 }
 
-function skeletonPhase(phase, chapter) {
+function skeletonPhase(phase, chapter, language) {
   return Array.from({ length: MIN_ITEMS_PER_PHASE }, (_, i) => ({
     id: `${phase.key.toUpperCase()}-${i + 1}`,
     type: 'open',
-    question: `「${chapter}」${phase.label}第${i + 1}题（待教师补充）`,
-    answer: '（待补充）',
+    question: language === 'en' ? `${chapter}: ${phaseEnglish[phase.key][0]} item ${i + 1} (teacher completion required)` : `「${chapter}」${phase.label}第${i + 1}题（待教师补充）`,
+    answer: language === 'en' ? 'Teacher completion required' : '（待补充）',
     curriculumIds: [],
     unverified: true,
   }))
@@ -64,18 +66,20 @@ function skeletonPhase(phase, chapter) {
 /** 生成三段诊断（离线、确定性）。 */
 export function generateDiagnostics(rawInput = {}) {
   const input = normalizeInput(rawInput)
-  const knownIds = new Set(getClauseIds())
+  const knownIds = new Set(getClauses(input.curriculumPack).filter(clause => clause.verified).map(clause => clause.id))
   const bank = findBank(input.chapter)
   const warnings = []
-  if (!bank) warnings.push(`暂无「${input.chapter || '未指定章节'}」的诊断题库，已生成待补充骨架，全部标记 unverified。`)
+  if (!bank) warnings.push(input.language === 'en' ? `No offline question bank for ${input.chapter}; teacher completion required. Alignment is Unverified.` : `暂无「${input.chapter || '未指定章节'}」的诊断题库，已生成待补充骨架，全部标记 unverified。`)
   const phases = PHASES.map(phase => {
-    const items = bank ? clone(bank[phase.key]) : skeletonPhase(phase, input.chapter || '（未指定章节）')
+    const items = bank ? clone(bank[phase.key]) : skeletonPhase(phase, input.chapter, input.language)
     for (const item of items) {
+      if (bank) localizeAnswerItem(item, input.language, 'diagnostic')
       item.phase = phase.key
       item.points = 1
       sanitizeCurriculumIds(item, knownIds)
     }
-    return { phase: phase.key, label: phase.label, purpose: phase.purpose, items }
+    const [label, purpose] = input.language === 'en' ? phaseEnglish[phase.key] : [phase.label, phase.purpose]
+    return { phase: phase.key, label, purpose, items }
   })
   const diagnostics = { schemaVersion: DIAGNOSTICS_SCHEMA_VERSION, ...offlineMode('template-only'), input, phases, warnings }
   diagnostics.validationReport = validateDiagnosticAnswers(diagnostics)
@@ -83,9 +87,11 @@ export function generateDiagnostics(rawInput = {}) {
 }
 
 export function validateDiagnosticAnswers(diagnostics) {
-  return mergeAnswerReports(...(diagnostics.phases || []).map(phase =>
-    validateAnswerItems(phase.items || [], 'diagnostic', phase.phase, Object.values(BANK).flat()),
+  const report = mergeAnswerReports(...(diagnostics.phases || []).map(phase =>
+    validateAnswerItems(phase.items || [], 'diagnostic', phase.phase, bilingualReferences(Object.values(BANK).flat(), 'diagnostic'), diagnostics.input?.curriculumPack),
   ))
+  diagnostics.verificationReport = verificationReport({ diagnostics }, report)
+  return report
 }
 
 export function validateDiagnostics(diagnostics) {
