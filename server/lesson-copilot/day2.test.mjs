@@ -35,7 +35,7 @@ const answersFor = (dx, phase, correctCount) => {
 
 test('homework: three tiers, each ≥3 problems with answers, ids or unverified', async () => {
   const hw = await generateHomework(input)
-  assert.equal(hw.mode, 'offline-fallback')
+  assert.equal(hw.mode, 'offline')
   assert.deepEqual(validateHomework(hw).errors, [])
   assert.deepEqual(hw.tiers.map(t => t.label), TIERS.map(t => t.label))
   for (const tier of hw.tiers) {
@@ -179,7 +179,7 @@ test('homework LLM path: unknown ids stripped, wrong answers dropped, too-few fa
   }
   const fake = async () => ({ data: llmData, fallbackUsed: false, provider: 'mock', model: 'mock', durationMs: 1 })
   const hw = await generateHomework(input, { generate: fake })
-  assert.equal(hw.mode, 'llm')
+  assert.equal(hw.mode, 'live')
   assert.deepEqual(validateHomework(hw).errors, [])
   const b2 = allHomeworkProblems(hw).find(item => item.id === 'B2')
   assert.deepEqual(b2.curriculumIds, [])
@@ -191,6 +191,6 @@ test('homework LLM path: unknown ids stripped, wrong answers dropped, too-few fa
 
   const thin = { tiers: { basic: [llmData.tiers.basic[0]], improve: [], extend: [] } }
   const fallback = await generateHomework(input, { generate: async () => ({ data: thin, fallbackUsed: false }) })
-  assert.equal(fallback.mode, 'offline-fallback')
+  assert.equal(fallback.mode, 'offline')
   assert.ok(fallback.warnings.some(w => w.includes('回退')))
 })

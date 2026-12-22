@@ -5,6 +5,8 @@
 import { getClauseIds } from './curriculum/index.js'
 import { normalizeInput } from './lesson-design.js'
 import { clone, isMappedOrFlagged, isNonEmptyString, parseNumber, sanitizeCurriculumIds } from './checks.js'
+import { mergeAnswerReports, validateAnswerItems } from './answer-validation.js'
+import { offlineMode } from './generation.js'
 import * as linearEquationTemplate from './templates/yiyuan-yici-fangcheng.js'
 
 export const DIAGNOSTICS_SCHEMA_VERSION = 'diagnostics/v1'
@@ -75,7 +77,15 @@ export function generateDiagnostics(rawInput = {}) {
     }
     return { phase: phase.key, label: phase.label, purpose: phase.purpose, items }
   })
-  return { schemaVersion: DIAGNOSTICS_SCHEMA_VERSION, mode: 'offline-fallback', input, phases, warnings }
+  const diagnostics = { schemaVersion: DIAGNOSTICS_SCHEMA_VERSION, ...offlineMode('template-only'), input, phases, warnings }
+  diagnostics.validationReport = validateDiagnosticAnswers(diagnostics)
+  return diagnostics
+}
+
+export function validateDiagnosticAnswers(diagnostics) {
+  return mergeAnswerReports(...(diagnostics.phases || []).map(phase =>
+    validateAnswerItems(phase.items || [], 'diagnostic', phase.phase, Object.values(BANK).flat()),
+  ))
 }
 
 export function validateDiagnostics(diagnostics) {

@@ -6,10 +6,13 @@ import { writeFile, mkdir } from 'node:fs/promises'
 import { dirname } from 'node:path'
 import PptxGenJS from 'pptxgenjs'
 
-import { buildOfflineLessonDesign } from './lesson-design.js'
-import { buildOfflineHomework } from './homework.js'
-import { generateDiagnostics } from './diagnostics.js'
+import { buildOfflineLessonDesign, validateDesignAnswers } from './lesson-design.js'
+import { buildOfflineHomework, validateHomeworkAnswers } from './homework.js'
+import { generateDiagnostics, validateDiagnosticAnswers } from './diagnostics.js'
 import { buildCurriculumMapping, ITEM_TYPE_LABELS } from './mapping.js'
+import { mergeAnswerReports } from './answer-validation.js'
+import { clone } from './checks.js'
+import { modeLabel, offlineMode } from './generation.js'
 
 export const PPTX_EXPORT_VERSION = 'lesson-pptx/v1'
 
@@ -32,7 +35,7 @@ export const SLIDE = { width: 13.333, height: 7.5 }
 const MARGIN_X = 0.6
 const TITLE_BOX = { x: MARGIN_X, y: 0.35, w: SLIDE.width - 2 * MARGIN_X, h: 0.8 }
 export const BODY_BOX = { x: MARGIN_X, y: 1.3, w: SLIDE.width - 2 * MARGIN_X, h: 5.55 }
-const FOOTER_BOX = { x: MARGIN_X, y: 6.95, w: SLIDE.width - 2 * MARGIN_X - 1.2, h: 0.35 }
+const FOOTER_BOX = { x: MARGIN_X, y: 6.92, w: SLIDE.width - 2 * MARGIN_X - 1.2, h: 0.48 }
 const FONT = 'Microsoft YaHei' // 中文字体；PowerPoint / WPS 缺失时按系统东亚字体回退
 const COLORS = { primary: '1F4E79', accent: 'C55A11', text: '262626', muted: '7F7F7F', light: 'EAF1FB', border: 'BFBFBF' }
 
@@ -220,16 +223,40 @@ function estimateRowHeight(row, fontSize = TABLE_FONT) {
   return (lines * fontSize * FONT_LINE_FACTOR) / 72 + 2 * TABLE_CELL_PAD + 0.04
 }
 
-export function paginateTableRows(rows, bodyHeight = BODY_BOX.h - 0.1) {
+export function paginateTableRows(rows, bodyHeight = BODY_BOX.h - 0.1, warnings = []) {
   const header = estimateRowHeight(Object.fromEntries(TABLE_COLS.map(c => [c.key, c.label])))
+  const maxLines = Math.floor((bodyHeight - header - 2 * TABLE_CELL_PAD - 0.04) * 72 / (TABLE_FONT * FONT_LINE_FACTOR))
+  if (maxLines < 1) throw new RangeError('Table body cannot fit a header and one text line')
   const pages = []
   let current = []
   let used = header
-  for (const row of rows) {
-    const h = estimateRowHeight(row)
-    if (used + h > bodyHeight && current.length) { pages.push({ rows: current, height: used }); current = []; used = header }
-    current.push(row); used += h
-  }
+  rows.forEach((row, rowIndex) => {
+    const chunks = TABLE_COLS.map(c => {
+      const chars = [...String(row[c.key] ?? '')]
+      const parts = []
+      let start = 0
+      while (start < chars.length) {
+        let lo = 1, hi = chars.length - start, best = 1
+        while (lo <= hi) {
+          const mid = (lo + hi) >> 1
+          if (estimateLines(chars.slice(start, start + mid).join(''), TABLE_FONT, c.w - 2 * TABLE_CELL_PAD + 2 * BODY_INSET) <= maxLines) {
+            best = mid; lo = mid + 1
+          } else hi = mid - 1
+        }
+        parts.push(chars.slice(start, start + best).join(''))
+        start += best
+      }
+      return parts
+    })
+    const count = Math.max(1, ...chunks.map(parts => parts.length))
+    if (count > 1) warnings.push({ code: 'table-row-split', rowIndex, parts: count, message: `Table row ${rowIndex + 1} split into ${count} continuation rows; all cell text preserved` })
+    for (let part = 0; part < count; part++) {
+      const fragment = Object.fromEntries(TABLE_COLS.map((c, i) => [c.key, chunks[i][part] || '']))
+      const h = estimateRowHeight(fragment)
+      if (used + h > bodyHeight && current.length) { pages.push({ rows: current, height: used }); current = []; used = header }
+      current.push(fragment); used += h
+    }
+  })
   if (current.length || !pages.length) pages.push({ rows: current, height: used })
   return pages
 }
@@ -237,16 +264,45 @@ export function paginateTableRows(rows, bodyHeight = BODY_BOX.h - 0.1) {
 // ---- 组装 ----
 function resolveSources(sources = {}) {
   const input = sources.input || sources.design?.input || { chapter: '一元一次方程' }
-  const design = sources.design || buildOfflineLessonDesign(input)
-  const homework = sources.homework || buildOfflineHomework(input)
-  const diagnostics = sources.diagnostics || generateDiagnostics(input)
-  const mapping = sources.mapping || buildCurriculumMapping({ design, homework, diagnostics })
-  return { design, homework, diagnostics, mapping }
+  const design = clone(sources.design || buildOfflineLessonDesign(input))
+  const homework = clone(sources.homework || buildOfflineHomework(input))
+  const diagnostics = clone(sources.diagnostics || generateDiagnostics(input))
+  const currentReport = mergeAnswerReports(validateDesignAnswers(design), validateHomeworkAnswers(homework), validateDiagnosticAnswers(diagnostics))
+  const discarded = [design, homework, diagnostics].flatMap(source => (source.validationReport?.results || []).filter(result => result.origin === 'discarded-model-item'))
+  const validationReport = mergeAnswerReports({ results: discarded }, currentReport)
+  design.examples = (design.examples || []).filter(item => item.answerChecked)
+  for (const tier of homework.tiers || []) tier.problems = tier.problems.filter(item => item.answerChecked)
+  for (const phase of diagnostics.phases || []) phase.items = phase.items.filter(item => item.answerChecked)
+  const safeMapping = buildCurriculumMapping({ design, homework, diagnostics })
+  const keyOf = item => JSON.stringify([item.itemType, item.itemId])
+  const currentIds = new Set(currentReport.results.map(keyOf))
+  const blocked = new Set(validationReport.results.filter(result => result.status !== 'passed' && (result.origin !== 'discarded-model-item' || !currentIds.has(keyOf(result)))).map(keyOf))
+  let mapping = sources.mapping ? clone(sources.mapping) : safeMapping
+  mapping.rows = mapping.rows.filter(row => !blocked.has(keyOf(row))).flatMap(row => {
+    if (!['example', 'homework', 'diagnostic'].includes(row.itemType)) return [row]
+    // Never export a stale answer-bearing mapping row over the checked current source.
+    const checkedRow = safeMapping.rows.find(item => keyOf(item) === keyOf(row) && item.group === row.group)
+    return checkedRow ? [checkedRow] : []
+  })
+  if (sources.mapping) mapping = buildCurriculumMapping({ design, rows: mapping.rows })
+  const generationModes = [design, homework, diagnostics].map((result, index) => ({
+    source: ['design', 'homework', 'diagnostics'][index],
+    mode: result.mode === 'live' ? 'live' : 'offline',
+    degradationReason: result.mode === 'live' ? null : (result.degradationReason || offlineMode().degradationReason),
+  }))
+  const offline = generationModes.filter(result => result.mode === 'offline')
+  const degradationReason = offline.length ? {
+    code: offline[0].degradationReason.code,
+    message: [...new Set(offline.map(result => result.degradationReason.message))].join('; '),
+  } : null
+  return { design, homework, diagnostics, mapping, validationReport, generationModes, mode: offline.length ? 'offline' : 'live', degradationReason }
 }
 
 /** 生成幻灯片计划（不依赖 pptxgenjs，便于测试分页与边界）。 */
 export function planLessonSlides(sources = {}) {
-  const { design, homework, diagnostics, mapping } = resolveSources(sources)
+  const resolved = resolveSources(sources)
+  const { design, homework, diagnostics, mapping } = resolved
+  const warnings = []
   const slides = []
   const addPaged = (section, groups) => {
     const pages = paginateBlocks(groups)
@@ -269,12 +325,13 @@ export function planLessonSlides(sources = {}) {
       case 'homework': addPaged(section, homeworkGroups(homework)); break
       case 'midPostTest': addPaged(section, diagnosticGroups(diagnostics, ['mid', 'post'])); break
       case 'mapping': {
-        const pages = paginateTableRows(mappingRowsForTable(mapping))
+        const pages = paginateTableRows(mappingRowsForTable(mapping), BODY_BOX.h - 0.1, warnings)
         pages.forEach((page, i) => slides.push({
           section: 'mapping',
           title: section.title + (pages.length > 1 ? `（${i + 1}/${pages.length}）` : ''),
           kind: 'table',
           rows: page.rows,
+          rowHeights: [estimateRowHeight(Object.fromEntries(TABLE_COLS.map(c => [c.key, c.label]))), ...page.rows.map(row => estimateRowHeight(row))],
           estimatedHeight: page.height,
         }))
         break
@@ -282,7 +339,7 @@ export function planLessonSlides(sources = {}) {
       case 'summary': addPaged(section, summaryGroups(design, homework, mapping)); break
     }
   }
-  return { design, homework, diagnostics, mapping, slides }
+  return { ...resolved, slides, warnings }
 }
 
 function textRuns(blocks) {
@@ -300,7 +357,7 @@ function addChrome(pptx, slide, title, footer) {
   slide.addShape(pptx.ShapeType.rect, { x: 0, y: 0, w: SLIDE.width, h: 0.12, fill: { color: COLORS.primary }, line: { color: COLORS.primary } })
   slide.addText(title, { ...TITLE_BOX, fontFace: FONT, lang: 'zh-CN', fontSize: 26, bold: true, color: COLORS.primary, valign: 'middle', fit: 'shrink' })
   slide.addShape(pptx.ShapeType.line, { x: MARGIN_X, y: 1.17, w: SLIDE.width - 2 * MARGIN_X, h: 0, line: { color: COLORS.border, width: 1 } })
-  slide.addText(footer, { ...FOOTER_BOX, fontFace: FONT, lang: 'zh-CN', fontSize: 10, color: COLORS.muted, valign: 'middle' })
+  slide.addText(footer, { ...FOOTER_BOX, fontFace: FONT, lang: 'zh-CN', fontSize: 8, color: COLORS.muted, valign: 'middle', margin: 0, fit: 'shrink' })
 }
 
 /**
@@ -335,11 +392,12 @@ export async function exportLessonPptx(sources = {}, options = {}) {
       slide.addText([
         { text: `学情水平：${level}　｜　推荐作业层级：${homework?.recommendation?.label || '—'}`, options: { breakLine: true } },
         { text: `课标依据：${design.curriculumSource?.title || '义务教育数学课程标准（2022年版）'}`, options: { breakLine: true } },
-        { text: `生成模式：${design.mode === 'llm' ? 'LLM' : '离线模板'}　｜　EduMind · AI 备课搭档`, options: {} },
-      ], { x: 1.0, y: 4.5, w: 11.3, h: 1.5, fontFace: FONT, fontSize: 14, color: COLORS.muted, valign: 'top', lineSpacingMultiple: 1.3 })
+        { text: `${modeLabel(plan)}　｜　EduMind · AI 备课搭档`, options: {} },
+      ], { x: 1.0, y: 4.5, w: 11.3, h: 1.5, fontFace: FONT, fontSize: 14, color: COLORS.muted, valign: 'top', lineSpacingMultiple: 1.3, fit: 'shrink' })
+      slide.addText(modeLabel(plan), { ...FOOTER_BOX, fontFace: FONT, fontSize: 8, color: COLORS.muted, margin: 0, fit: 'shrink' })
       return
     }
-    addChrome(pptx, slide, s.title, meta)
+    addChrome(pptx, slide, s.title, `${meta}\n${modeLabel(plan)}`)
     if (s.kind === 'table') {
       const head = TABLE_COLS.map(c => ({ text: c.label, options: { bold: true, color: 'FFFFFF', fill: { color: COLORS.primary } } }))
       const rows = s.rows.map((r, i) => TABLE_COLS.map(c => ({
@@ -347,7 +405,7 @@ export async function exportLessonPptx(sources = {}, options = {}) {
         options: { fill: { color: i % 2 ? 'FFFFFF' : 'F7F9FC' }, color: c.key === 'ids' && r.ids === 'unverified' ? COLORS.accent : COLORS.text },
       })))
       slide.addTable([head, ...rows], {
-        x: BODY_BOX.x, y: BODY_BOX.y, w: BODY_BOX.w, colW: TABLE_COLS.map(c => c.w),
+        x: BODY_BOX.x, y: BODY_BOX.y, w: BODY_BOX.w, h: s.estimatedHeight, colW: TABLE_COLS.map(c => c.w), rowH: s.rowHeights,
         fontFace: FONT, fontSize: TABLE_FONT, lang: 'zh-CN', valign: 'middle', margin: TABLE_CELL_PAD * 72,
         border: { type: 'solid', pt: 0.75, color: COLORS.border }, autoPage: false,
       })
@@ -361,6 +419,11 @@ export async function exportLessonPptx(sources = {}, options = {}) {
   const buffer = Buffer.from(await pptx.stream({ compression: true }))
   const result = {
     buffer,
+    mode: plan.mode,
+    degradationReason: plan.degradationReason,
+    generationModes: plan.generationModes,
+    validationReport: plan.validationReport,
+    warnings: plan.warnings,
     slides: plan.slides.map(({ section, title, kind, estimatedHeight }) => ({ section, title, kind, estimatedHeight })),
   }
   if (options.outputPath) {

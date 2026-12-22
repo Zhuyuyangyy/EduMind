@@ -1,10 +1,10 @@
 // AI 备课搭档 · 模块3：三层作业（基础 / 提高 / 拓展）
 // - 离线：手写题库 + 课标条目库，确定性输出；每题答案由测试代入 check.equation 自动核算。
-// - 可选 LLM：经 server/llm/provider.js 生成；课标库不存在的 id 被移除并标记 unverified；
-//   带 check 的题目答案代入不成立则剔除；任一层级不足 3 题则回退离线题库。
+// - 可选 LLM：通过模块内适配器生成；错误答案剔除，无法核算的答案标记并禁止导出。
 // - 层级推荐：学情 level 给出初值；若提供诊断结果（前测/中测/后测得分），以诊断结果为准。
 
-import { generateStructuredJson, isLlmAvailable } from '../llm/provider.js'
+import { offlineMode, requestLessonJson } from './generation.js'
+import { checkAnswer, mergeAnswerReports, validateAnswerItems } from './answer-validation.js'
 import { getClauses, getClauseIds } from './curriculum/index.js'
 import { normalizeInput } from './lesson-design.js'
 import { bandForRatio } from './diagnostics.js'
@@ -89,14 +89,22 @@ function skeletonTier(tier, chapter) {
 }
 
 function assemble(input, tiers, mode, warnings, options) {
-  return {
+  const homework = {
     schemaVersion: HOMEWORK_SCHEMA_VERSION,
-    mode,
+    ...(mode === 'live' ? { mode, degradationReason: null } : offlineMode()),
     input,
     tiers,
     recommendation: recommendTier(input.learnerProfile, options.diagnosticResults),
     warnings,
   }
+  homework.validationReport = validateHomeworkAnswers(homework)
+  return homework
+}
+
+export function validateHomeworkAnswers(homework) {
+  return mergeAnswerReports(...(homework.tiers || []).map(tier =>
+    validateAnswerItems(tier.problems || [], 'homework', tier.tier, Object.values(BANK).flat()),
+  ))
 }
 
 /** 确定性离线作业。 */
@@ -111,7 +119,7 @@ export function buildOfflineHomework(rawInput = {}, options = {}, extraWarnings 
     for (const problem of problems) sanitizeCurriculumIds(problem, knownIds)
     return { tier: tier.key, label: tier.label, goal: tier.goal, problems }
   })
-  return assemble(input, tiers, 'offline-fallback', warnings, options)
+  return assemble(input, tiers, 'offline', warnings, options)
 }
 
 export function validateHomework(homework) {
@@ -151,6 +159,7 @@ export function normalizeLlmHomework(raw, input, options = {}) {
   const knownIds = new Set(getClauseIds())
   const warnings = []
   const dropped = []
+  const rejected = []
   const pick = key => {
     const tier = TIERS.find(item => item.key === key)
     if (Array.isArray(raw.tiers)) return raw.tiers.find(item => item?.tier === key || item?.tier === tier.label)?.problems
@@ -164,20 +173,21 @@ export function normalizeLlmHomework(raw, input, options = {}) {
       problem.id = isNonEmptyString(problem.id) ? problem.id : `HW-${tier.key[0].toUpperCase()}${i + 1}`
       if (typeof problem.answer === 'number') problem.answer = String(problem.answer)
       dropped.push(...sanitizeCurriculumIds(problem, knownIds))
-      if (problem.check) {
-        const result = checkEquation(problem.check)
-        if (!result.ok) { warnings.push(`已剔除答案未通过核算的题目 ${problem.id}：${result.reason}`); return }
-      } else {
-        problem.answerChecked = false
+      const result = checkAnswer(problem, Object.values(BANK).flat())
+      if (result.status === 'rejected') {
+        rejected.push({ itemType: 'homework', itemId: problem.id, itemIndex: i, group: tier.key, origin: 'discarded-model-item', ...result })
+        warnings.push(`已剔除答案未通过核算的题目 ${problem.id}：${result.reason}`)
+        return
       }
       problems.push(problem)
     })
     return { tier: tier.key, label: tier.label, goal: tier.goal, problems }
   })
   if (dropped.length) warnings.push(`已移除课标库中不存在的 id：${[...new Set(dropped)].join('、')}`)
-  const homework = assemble(input, tiers, 'llm', warnings, options)
+  const homework = assemble(input, tiers, 'live', warnings, options)
+  homework.validationReport = mergeAnswerReports(homework.validationReport, { results: rejected })
   const { valid, errors } = validateHomework(homework)
-  return { homework: valid ? homework : null, errors }
+  return { homework: valid ? homework : null, errors, validationReport: homework.validationReport }
 }
 
 /**
@@ -187,16 +197,17 @@ export function normalizeLlmHomework(raw, input, options = {}) {
  */
 export async function generateHomework(rawInput = {}, options = {}) {
   const input = normalizeInput(rawInput)
-  const useLlm = !options.forceOffline && (options.generate ? true : isLlmAvailable())
-  if (!useLlm) return buildOfflineHomework(input, options)
-  const generate = options.generate || generateStructuredJson
   const { systemPrompt, userPrompt } = buildPrompts(input)
-  const result = await generate({ systemPrompt, userPrompt, schema: null, fallback: null, taskType: 'lesson-homework' })
-  if (!result || result.fallbackUsed || !result.data) {
-    return buildOfflineHomework(input, options, [`LLM 不可用或调用失败，已回退离线题库：${result?.rawTextPreview || 'no result'}`])
+  const result = await requestLessonJson({ systemPrompt, userPrompt, schema: null, fallback: null, taskType: 'lesson-homework' }, options)
+  if (result.mode === 'offline') {
+    return { ...buildOfflineHomework(input, options, [result.degradationReason.message]), ...offlineMode(result.degradationReason.code) }
   }
-  const { homework, errors } = normalizeLlmHomework(result.data, input, options)
-  if (!homework) return buildOfflineHomework(input, options, [`LLM 作业未通过校验，已回退离线题库：${errors.slice(0, 5).join('; ')}`])
-  homework.meta = { provider: result.provider, model: result.model, durationMs: result.durationMs }
+  const { homework, errors, validationReport } = normalizeLlmHomework(result.data, input, options)
+  if (!homework) {
+    const fallback = { ...buildOfflineHomework(input, options, [`LLM 作业未通过校验，已回退离线题库：${errors.slice(0, 5).join('; ')}`]), ...offlineMode('invalid-output') }
+    fallback.validationReport = mergeAnswerReports(fallback.validationReport, { results: (validationReport?.results || []).filter(item => item.status !== 'passed').map(item => ({ ...item, origin: 'discarded-model-item' })) })
+    return fallback
+  }
+  homework.meta = result.meta
   return homework
 }

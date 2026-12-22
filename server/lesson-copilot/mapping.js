@@ -31,18 +31,20 @@ function row(itemType, itemId, text, item, extra = {}) {
 /**
  * @param {{ design: object, homework?: object, diagnostics?: object }} sources
  */
-export function buildCurriculumMapping({ design, homework, diagnostics } = {}) {
+export function buildCurriculumMapping({ design, homework, diagnostics, rows: suppliedRows } = {}) {
   if (!design) throw new Error('design is required')
-  const rows = []
-  for (const item of design.objectives || []) rows.push(row('objective', item.id, item.text, item))
-  ;(design.keyPoints || []).forEach((item, i) => rows.push(row('keyPoint', item.id || `K${i + 1}`, item.text, item)))
-  ;(design.difficulties || []).forEach((item, i) => rows.push(row('difficulty', item.id || `D${i + 1}`, item.text, item)))
-  for (const item of design.examples || []) rows.push(row('example', item.id, item.problem, item))
-  for (const tier of homework?.tiers || []) {
-    for (const item of tier.problems) rows.push(row('homework', item.id, item.problem, item, { group: tier.label }))
-  }
-  for (const phase of diagnostics?.phases || []) {
-    for (const item of phase.items) rows.push(row('diagnostic', item.id, item.question, item, { group: phase.label }))
+  const rows = suppliedRows || []
+  if (!suppliedRows) {
+    for (const item of design.objectives || []) rows.push(row('objective', item.id, item.text, item))
+    ;(design.keyPoints || []).forEach((item, i) => rows.push(row('keyPoint', item.id || `K${i + 1}`, item.text, item)))
+    ;(design.difficulties || []).forEach((item, i) => rows.push(row('difficulty', item.id || `D${i + 1}`, item.text, item)))
+    for (const item of design.examples || []) rows.push(row('example', item.id, item.problem, item))
+    for (const tier of homework?.tiers || []) {
+      for (const item of tier.problems) rows.push(row('homework', item.id, item.problem, item, { group: tier.label }))
+    }
+    for (const phase of diagnostics?.phases || []) {
+      for (const item of phase.items) rows.push(row('diagnostic', item.id, item.question, item, { group: phase.label }))
+    }
   }
 
   const coverage = getClauses().map(clause => {

@@ -1,10 +1,11 @@
 // AI 备课搭档 · 模块2：教学设计生成器
 // 输入 {textbookVersion, grade, chapter, learnerProfile}，输出符合 schema.js（lesson-design/v1）的 JSON。
-// - 配置了 LLM（LLM_API_URL + LLM_API_KEY）时，经 server/llm/provider.js 生成，再做课标 id 清洗与 schema 校验；
-// - 未配置 LLM、LLM 出错或输出不合规时，使用离线模板 + 课标条目库生成确定性结果，mode = "offline-fallback"。
+// - 模型调用由模块内适配器处理；生成结果始终包含 live/offline 模式及降级原因。
+// - 例题答案经过确定性校验，无法验证的项目保留报告并禁止导出。
 // 任何无法映射到已收录课标条目的项目：curriculumIds = []，unverified = true。
 
-import { generateStructuredJson, isLlmAvailable } from '../llm/provider.js'
+import { offlineMode, requestLessonJson } from './generation.js'
+import { validateAnswerItems } from './answer-validation.js'
 import { getClauses, getClauseIds, loadCurriculumStore } from './curriculum/index.js'
 import { LESSON_DESIGN_SCHEMA, LESSON_DESIGN_SCHEMA_VERSION, MIN_ACTIVITIES, validateLessonDesign } from './schema.js'
 import * as linearEquationTemplate from './templates/yiyuan-yici-fangcheng.js'
@@ -100,15 +101,23 @@ export function buildOfflineLessonDesign(rawInput = {}, extraWarnings = []) {
     for (const item of body[key]) sanitizeMapped(item, knownIds)
   }
 
-  return {
+  const design = {
     schemaVersion: LESSON_DESIGN_SCHEMA_VERSION,
-    mode: 'offline-fallback',
+    ...offlineMode(),
     input,
     curriculumSource: curriculumSource(),
     ...body,
     warnings,
     meta: { template: template ? 'yiyuan-yici-fangcheng' : 'generic-skeleton' },
   }
+  design.validationReport = validateDesignAnswers(design)
+  return design
+}
+
+export function validateDesignAnswers(design) {
+  return validateAnswerItems(design.examples || [], 'example', 'examples', [
+    ...linearEquationTemplate.examples, linearEquationTemplate.scaffoldExample, linearEquationTemplate.challengeExample,
+  ])
 }
 
 function buildPrompts(input) {
@@ -139,7 +148,8 @@ export function normalizeLlmOutput(raw, input) {
   const droppedIds = []
   const design = {
     schemaVersion: LESSON_DESIGN_SCHEMA_VERSION,
-    mode: 'llm',
+    mode: 'live',
+    degradationReason: null,
     input,
     curriculumSource: curriculumSource(),
     objectives: Array.isArray(raw.objectives) ? clone(raw.objectives) : [],
@@ -160,30 +170,22 @@ export function normalizeLlmOutput(raw, input) {
   }
   if (droppedIds.length) design.warnings.push(`已移除课标库中不存在的 id：${[...new Set(droppedIds)].join('、')}`)
   const { valid, errors } = validateLessonDesign(design, { knownCurriculumIds: knownIds })
+  if (valid) design.validationReport = validateDesignAnswers(design)
   return { design: valid ? design : null, errors, droppedIds }
 }
 
-/**
- * 生成教学设计。
- * @param {{textbookVersion?:string, grade?:string, chapter:string, learnerProfile?:object}} rawInput
- * @param {{ forceOffline?: boolean, generate?: Function }} [options] generate 可注入（测试用），签名同 provider.generateStructuredJson
- */
+/** 生成教学设计；generate / timeoutMs 可注入，供离线回归测试使用。 */
 export async function generateLessonDesign(rawInput = {}, options = {}) {
   const input = normalizeInput(rawInput)
-  const useLlm = !options.forceOffline && (options.generate ? true : isLlmAvailable())
-  if (!useLlm) return buildOfflineLessonDesign(input)
-
-  const generate = options.generate || generateStructuredJson
   const { systemPrompt, userPrompt } = buildPrompts(input)
-  const result = await generate({ systemPrompt, userPrompt, schema: LESSON_DESIGN_SCHEMA, fallback: null, taskType: 'lesson-design' })
-
-  if (!result || result.fallbackUsed || !result.data) {
-    return buildOfflineLessonDesign(input, [`LLM 不可用或调用失败，已回退离线模板：${result?.rawTextPreview || 'no result'}`])
+  const result = await requestLessonJson({ systemPrompt, userPrompt, schema: LESSON_DESIGN_SCHEMA, fallback: null, taskType: 'lesson-design' }, options)
+  if (result.mode === 'offline') {
+    return { ...buildOfflineLessonDesign(input, [result.degradationReason.message]), ...offlineMode(result.degradationReason.code) }
   }
   const { design, errors } = normalizeLlmOutput(result.data, input)
   if (!design) {
-    return buildOfflineLessonDesign(input, [`LLM 输出未通过 schema 校验，已回退离线模板：${errors.slice(0, 5).join('; ')}`])
+    return { ...buildOfflineLessonDesign(input, [`LLM 输出未通过 schema 校验，已回退离线模板：${errors.slice(0, 5).join('; ')}`]), ...offlineMode('invalid-output') }
   }
-  design.meta = { provider: result.provider, model: result.model, durationMs: result.durationMs }
+  design.meta = result.meta
   return design
 }

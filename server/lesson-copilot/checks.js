@@ -50,6 +50,67 @@ export function checkEquation(check) {
   }
 }
 
+/** Solve only linear arithmetic expressions; nonlinear or ambiguous equations fail closed. */
+export function solveLinearEquation(equation, variable = 'x') {
+  const parse = text => {
+    const tokens = text.match(/\d+(?:\.\d+)?|[a-z]|[()+\-*/]/g) || []
+    if (tokens.join('') !== text.replace(/\s/g, '')) throw new Error('unsupported expression')
+    let position = 0
+    const factor = () => {
+      const token = tokens[position++]
+      if (token === '+' || token === '-') {
+        const value = factor()
+        return token === '-' ? value.map(number => -number) : value
+      }
+      if (token === '(') {
+        const value = expression()
+        if (tokens[position++] !== ')') throw new Error('unclosed parentheses')
+        return value
+      }
+      if (token === variable) return [1, 0]
+      if (!/^\d+(?:\.\d+)?$/.test(token || '')) throw new Error('invalid token')
+      return [0, Number(token)]
+    }
+    const term = () => {
+      let left = factor()
+      while (tokens[position] === '*' || tokens[position] === '/') {
+        const operator = tokens[position++]
+        const right = factor()
+        if (operator === '*') {
+          if (left[0] !== 0 && right[0] !== 0) throw new Error('nonlinear multiplication')
+          left = [left[0] * right[1] + right[0] * left[1], left[1] * right[1]]
+        } else {
+          if (right[0] !== 0 || right[1] === 0) throw new Error('variable or zero denominator')
+          left = left.map(number => number / right[1])
+        }
+      }
+      return left
+    }
+    const expression = () => {
+      let left = term()
+      while (tokens[position] === '+' || tokens[position] === '-') {
+        const sign = tokens[position++] === '+' ? 1 : -1
+        const right = term()
+        left = left.map((number, index) => number + sign * right[index])
+      }
+      return left
+    }
+    const result = expression()
+    if (position !== tokens.length || !result.every(Number.isFinite)) throw new Error('invalid arithmetic expression')
+    return result
+  }
+  try {
+    const sides = equation.split('=')
+    if (sides.length !== 2) throw new Error('equation requires exactly one equals sign')
+    const left = parse(sides[0]), right = parse(sides[1])
+    const coefficient = left[0] - right[0]
+    if (coefficient === 0) throw new Error('equation has no unique solution')
+    const solution = (right[1] - left[1]) / coefficient
+    if (!Number.isFinite(solution)) throw new Error('solution is not finite')
+    return { ok: true, solution }
+  } catch (error) { return { ok: false, reason: error.message } }
+}
+
 /** 解析数值作答：支持 "4"、"x=4"、"x = -1"、"28/3"、"1.5"。无法解析返回 NaN。 */
 export function parseNumber(value) {
   if (typeof value === 'number') return value

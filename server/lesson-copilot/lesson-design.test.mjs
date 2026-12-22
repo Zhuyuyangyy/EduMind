@@ -8,7 +8,7 @@ delete process.env.LLM_API_KEY
 const { generateLessonDesign, buildOfflineLessonDesign } = await import('./lesson-design.js')
 const { validateLessonDesign, MIN_ACTIVITIES } = await import('./schema.js')
 const { getClauseIds } = await import('./curriculum/index.js')
-const { isLlmAvailable } = await import('../llm/provider.js')
+const { requestLessonJson } = await import('./generation.js')
 
 const knownCurriculumIds = getClauseIds()
 const sampleInput = {
@@ -27,9 +27,9 @@ function assertMappedOrFlagged(items, label) {
 }
 
 test('fallback mode works without env keys and is schema-valid', async () => {
-  assert.equal(isLlmAvailable(), false)
+  assert.equal((await requestLessonJson({})).degradationReason.code, 'missing-key')
   const design = await generateLessonDesign(sampleInput)
-  assert.equal(design.mode, 'offline-fallback')
+  assert.equal(design.mode, 'offline')
   const result = validateLessonDesign(design, { knownCurriculumIds })
   assert.deepEqual(result.errors, [])
   assert.ok(design.activities.length >= MIN_ACTIVITIES)
@@ -73,7 +73,7 @@ test('hand-written example answers satisfy their equations', () => {
 
 test('unknown chapter yields a valid skeleton with everything unverified', async () => {
   const design = await generateLessonDesign({ chapter: '整式的加减' })
-  assert.equal(design.mode, 'offline-fallback')
+  assert.equal(design.mode, 'offline')
   assert.deepEqual(validateLessonDesign(design, { knownCurriculumIds }).errors, [])
   assert.ok([...design.objectives, ...design.examples].every(item => item.unverified === true && item.curriculumIds.length === 0))
   assert.ok(design.warnings.length > 0)
@@ -96,7 +96,7 @@ test('LLM path: unknown curriculum ids are stripped and flagged; invalid output 
   }
   const fakeGenerate = async () => ({ data: llmData, fallbackUsed: false, provider: 'mock', model: 'mock', durationMs: 1 })
   const design = await generateLessonDesign(sampleInput, { generate: fakeGenerate })
-  assert.equal(design.mode, 'llm')
+  assert.equal(design.mode, 'live')
   assert.deepEqual(validateLessonDesign(design, { knownCurriculumIds }).errors, [])
   const o2 = design.objectives.find(item => item.id === 'O2')
   assert.deepEqual(o2.curriculumIds, [])
@@ -105,7 +105,7 @@ test('LLM path: unknown curriculum ids are stripped and flagged; invalid output 
 
   const badGenerate = async () => ({ data: { objectives: [] }, fallbackUsed: false, provider: 'mock', model: 'mock' })
   const fallback = await generateLessonDesign(sampleInput, { generate: badGenerate })
-  assert.equal(fallback.mode, 'offline-fallback')
+  assert.equal(fallback.mode, 'offline')
   assert.ok(fallback.warnings.some(item => item.includes('schema')))
 })
 

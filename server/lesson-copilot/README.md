@@ -16,7 +16,10 @@
 | `mapping.js` | 课标对应表 `buildCurriculumMapping()`，导出 `toJson` / `toCsv` / `toMarkdown` |
 | `pptx-export.js` | 可编辑 PPTX 导出 `exportLessonPptx()`（pptxgenjs），分页计划 `planLessonSlides()` |
 | `export-pptx.mjs` | 示例课件生成脚本（`npm run lesson:pptx`） |
-| `checks.js` | 公共工具：课标 id 清洗、方程答案代入核算、作答解析 |
+| `checks.js` | 公共工具：课标 id 清洗、方程答案代入核算、线性方程解析、作答解析 |
+| `answer-validation.js` | 确定性答案校验与逐项报告，未知题型默认拦截 |
+| `generation.js` | 模块内模型边界、超时与 JSON 检查；`mode: live/offline` 及明确降级原因 |
+| `result-view.js` | 可离线打开的 HTML 校验 / 模式报告 UI，不依赖 EduMind 前端 |
 | `*.test.mjs` | 测试 |
 
 ## 课标条目库
@@ -69,7 +72,7 @@ console.log(toMarkdown(mapping))                                     // 或 toCs
 
 - 基础 / 提高 / 拓展三层，每层 ≥3 题，每题含 `answer`、`solution`、`curriculumIds`；方程类题目带 `check: { equation, solution, variable? }`，测试会代入核算。
 - **层级推荐**：先按学情 `level`（basic→基础，intermediate→提高，advanced→拓展）给出初判；若传入诊断结果，则按得分率覆盖：< 60% 基础，60%–85% 提高，≥ 85% 拓展。传入多次诊断时以最新一次（后测 > 中测 > 前测）为准。`recommendation.basis` 标明依据。
-- **LLM 模式**：配置 LLM 后经 `server/llm/provider.js` 生成；课标库不存在的 id 被移除并标记 `unverified`；`check` 代入不成立的题目被剔除并写入 `warnings`；没有 `check` 的题目标记 `answerChecked: false`；任一层级不足 3 题则回退离线题库。
+- **LLM 模式**：配置模型后经模块内 `generation.js` 生成；课标库不存在的 id 被移除并标记 `unverified`；答案核算失败的题目被剔除并写入 `warnings` 与 `validationReport`；无法确定性验证的题目标记 `answerChecked: false`，禁止导出。任一层级不足 3 题则回退离线题库，报告仍保留被剔除题目的原因。
 
 ### 诊断（`diagnostics.js`，`diagnostics/v1`）
 
@@ -89,7 +92,7 @@ console.log(toMarkdown(mapping))                                     // 或 toCs
 import { exportLessonPptx } from './server/lesson-copilot/pptx-export.js'
 
 // design / homework / diagnostics / mapping 可传入已生成的结果；缺省部分按离线模式补全
-const { buffer, slides } = await exportLessonPptx(
+const { buffer, slides, validationReport, mode, degradationReason, warnings } = await exportLessonPptx(
   { design, homework, diagnostics, mapping },
   { outputPath: 'output/lesson-copilot/my-lesson.pptx' },   // 可选：同时写文件（自动建目录）
 )
@@ -103,16 +106,22 @@ npm run lesson:pptx                       # 写到 output/lesson-copilot/yiyuan-
 npm run lesson:pptx -- /tmp/demo.pptx     # 自定义输出路径
 ```
 
+CLI 同时写出 `<课件路径>.report.json` 与 `<课件路径>.report.html`。HTML 是自包含、无脚本/无联网的报告 UI，可直接离线打开；`renderLessonResultHtml(result)` 也可渲染生成器的结果，显示模式、原因、答案校验与分页警告。
+
 - **章节顺序**：封面 → 教学目标（附课标 id）→ 教学重难点（含突破策略）→ 教学过程（各环节时长、对应目标）→ 例题精讲（含解答）→ 课前前测 → 三层作业（含推荐层级与答案）→ 中测 / 后测 → 课标对应表（表格）→ 课堂小结。每个章节至少 1 页，示例共 17 页。
 - **可编辑**：全部为文本框和原生表格，不嵌入图片，可直接在 PowerPoint / WPS 中修改；16:9 版式。
 - **中文字体**：所有文字设置 `Microsoft YaHei`（同时写入 latin / ea 字体与主题字体），缺字体的电脑会由 PowerPoint / WPS 自动回退到系统中文字体；文本语言标记为 `zh-CN`。
-- **分页与防溢出**：按字号估算行数（中文/全角 1em、其他字符 0.55em，行高按 1.32×字号×行距，偏保守），超出正文区（5.55in）自动续页，标题加「（1/2）」；同一题目（题干 + 答案 + 课标）尽量不拆页，单段超过一页时按字数硬切；课标对应表按估算行高分页（不依赖 pptxgenjs 的 autoPage）。这是估算而非排版引擎，若改用更大字号或更窄字体请在 PowerPoint 中复核。
+- **分页与防溢出**：文本块按字号估算分页；课标表手动分页、重复表头，显式写入每行高度与表格高度。单个超长单元格按列宽拆成续行，所有列的字符保留，`warnings` 给出 `{ code: 'table-row-split', rowIndex, parts, message }`，不静默截断。排版仍为保守估算，PowerPoint / WPS 的字体差异需要人工复核。
+- **导出强制答案校验**：导出前重新核算例题、全部作业和前/中/后测，不信任缓存的 `answerChecked`、模型提供的 `check.solution` 或自报正确标记。`rejected` 与 `unsupported` 项同时从题目页和课标表移除。`validationReport` 包含逐项类型、编号、分组、状态、依据/原因，以及通过与拦截数量；之前生成阶段剔除的项目也保留在报告。
+- **校验边界**：已知手写题库按题干匹配独立答案（包括选择、判断、带单位与多答案题）；题库外仅接受可解析、唯一解的线性方程和单个数值赋值形式的答案。开放题、未知选择/判断题、复杂应用题或未核实的长解答一律 `unsupported`，由教师复核后扩展确定性规则，不把模型自报答案当依据。
 - 作业层级：若生成作业时传入了诊断结果，封面、作业页与小结会显示推荐层级及原因；示例脚本用一组前测作答（3/5，60%）得到「提高」层。
 
 ## 两种模式
 
-- **LLM 模式**（`mode: "llm"`）：设置了 `LLM_API_URL` 与 `LLM_API_KEY`（可选 `LLM_MODEL`、`LLM_TIMEOUT_MS`）时，经 `server/llm/provider.js` 生成。输出中课标库不存在的 id 会被移除并写入 `warnings`；输出不符合 schema 时自动回退离线模式。
-- **离线模式**（`mode: "offline-fallback"`）：无需任何密钥，用课标条目库 + 手写模板生成确定性结果，并按学情 `level` 增减脚手架题 / 挑战题。没有模板的章节只生成待补充骨架。
+- **LLM 模式**（`mode: "live"`、`degradationReason: null`）：设置 `LLM_API_URL` 与 `LLM_API_KEY`（可选 `LLM_MODEL`、`LLM_TIMEOUT_MS`）后，经模块内 `generation.js` 生成。输出中课标库不存在的 id 会被移除；输出不符合 schema 时自动回退离线模式。
+- **离线模式**（`mode: "offline"`）：无需任何密钥，使用课标库与手写模板。`degradationReason: { code, message }` 区分 `missing-key`、`missing-url`、`timeout`、`non-json`、`empty-response`、`request-failed`、`invalid-output`、`forced-offline`、`offline-template`、`template-only`。空响应不能标记为 live。
+- 导出汇总 `generationModes`，任一来源为 offline 则整份课件标为 offline；诊断题库目前固定 offline（`template-only`）。每页页脚及报告 UI 均显示 **Offline template mode** 与全部去重后的原因，不隐瞒部分来源降级。
+- 模块只使用 Node 标准库与既有 `pptxgenjs`；不再导入 EduMind 的 `server/llm/provider.js`，可拆为独立仓库。测试注入 `options.generate` 或假 `fetch`，无需真实模型或密钥。
 
 无法映射到课标条目的项目一律为 `curriculumIds: []` 且 `unverified: true`（例如学情中输入的易错点）。
 
@@ -126,4 +135,6 @@ node --test server/lesson-copilot/*.test.mjs     # 仅本模块
 
 测试覆盖：schema 合法性、每个目标/例题/作业/诊断题都有课标 id 或 unverified 标记、无环境变量时离线模式可用、例题/作业/诊断题答案代入方程自动核算、前测得分改变作业层级、对应表中缺少映射且未标记的项为 0、离线输出确定、LLM 输出清洗与回退；PPTX：是合法 zip 且含 `ppt/slides/*.xml`、页数与章节计划一致、章节标题 / 课标 id / 作业答案以可编辑文本出现、不含图片、所有形状在幻灯片边界内、长内容自动续页、两次生成的幻灯片 XML 完全一致（测试自带极简 zip 读取，不依赖第三方包）。
 
-> 注意：全量 `npm test` 会改写 `server/evidence-data/traces.json` 与 `server/store.json`，提交前请 `git checkout -- server/evidence-data/traces.json server/store.json`。
+> 全量 `npm test` 会改写 `server/evidence-data/traces.json` 与 `server/store.json`；提交前只还原本次测试生成的变化，不覆盖开发者原有改动。
+
+T1–T3 回归覆盖：所有现有题型的错误答案注入与实际 PPTX XML 排除、伪造校验标志、无 check / 未支持题型拦截、重复编号、生成后回退报告、回退重用编号与旧映射替换；200 行表格加超长内容/编号/课标单元格的逐字符 XML 保留；无 key、超时、非 JSON、六种空响应、假 HTTP 包装响应、UI 内容转义和逐页离线页脚。全量 76 项（原 41 项均保留），备课模块 58 项（原 23 项均保留）。

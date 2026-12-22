@@ -3,7 +3,7 @@
 // 以及一个手写校验器 validateLessonDesign()，供生成器与测试共用。
 
 export const LESSON_DESIGN_SCHEMA_VERSION = 'lesson-design/v1'
-export const LESSON_DESIGN_MODES = ['llm', 'offline-fallback']
+export const LESSON_DESIGN_MODES = ['live', 'offline']
 export const MIN_ACTIVITIES = 3
 
 const curriculumMapped = {
@@ -14,10 +14,12 @@ const curriculumMapped = {
 export const LESSON_DESIGN_SCHEMA = {
   $id: LESSON_DESIGN_SCHEMA_VERSION,
   type: 'object',
-  required: ['schemaVersion', 'mode', 'input', 'objectives', 'keyPoints', 'difficulties', 'activities', 'examples'],
+  required: ['schemaVersion', 'mode', 'degradationReason', 'input', 'objectives', 'keyPoints', 'difficulties', 'activities', 'examples'],
   properties: {
     schemaVersion: { const: LESSON_DESIGN_SCHEMA_VERSION },
     mode: { enum: LESSON_DESIGN_MODES },
+    degradationReason: { type: ['object', 'null'], description: 'offline 时包含 code 与 message；live 时为 null' },
+    validationReport: { type: 'object', description: '逐项确定性答案校验结果；未通过项禁止导出' },
     input: {
       type: 'object',
       required: ['textbookVersion', 'grade', 'chapter'],
@@ -93,6 +95,8 @@ export function validateLessonDesign(design, options = {}) {
   }
   if (design.schemaVersion !== LESSON_DESIGN_SCHEMA_VERSION) errors.push(`schemaVersion must be ${LESSON_DESIGN_SCHEMA_VERSION}`)
   if (!LESSON_DESIGN_MODES.includes(design.mode)) errors.push(`mode must be one of ${LESSON_DESIGN_MODES.join(', ')}`)
+  if (design.mode === 'offline' && (!isNonEmptyString(design.degradationReason?.code) || !isNonEmptyString(design.degradationReason?.message))) errors.push('offline mode requires a degradationReason with code and message')
+  if (design.mode === 'live' && design.degradationReason !== null) errors.push('live mode requires degradationReason = null')
 
   const input = design.input
   if (!input || typeof input !== 'object') errors.push('input must be an object')
