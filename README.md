@@ -47,6 +47,17 @@
 
 </details>
 
+## VeriLesson · RC1 候选模块（独立评审入口）
+
+仓库内含独立的 **VeriLesson** 备课审批原型：离线生成 7–8 年级数学教学设计，独立求解器校验每个答案，未通过校验的答案被拦截、不进入课件；教师逐项 **Approve / Edit / Reject** 后才允许导出可编辑 PPTX。无需模型 API key。
+
+```bash
+npm ci
+npm run lesson:review   # 打开 http://localhost:4318（评审 UI / Sample Mode）
+```
+
+一键错例演示（Controlled Test Case）、验证报告、预算与限流、部署与测试说明见 [`server/lesson-copilot/README.md`](server/lesson-copilot/README.md)。
+
 ## 技术架构
 
 ```mermaid
