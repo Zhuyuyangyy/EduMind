@@ -2,7 +2,7 @@
 // 离线、确定性：题目手写，答案由测试代入 check.equation 自动核算；只引用课标库已收录的 id。
 // scoreDiagnostic() 给出得分与等级，前测结果可传给 homework.recommendTier() 改变作业层级推荐。
 
-import { getClauses } from './curriculum/index.js'
+import { getClauses, mapTemplateCurriculum } from './curriculum/index.js'
 import { bilingualReferences, localizeAnswerItem, phaseEnglish } from './localization.js'
 import { normalizeInput } from './lesson-design.js'
 import { clone, isMappedOrFlagged, isNonEmptyString, parseNumber, sanitizeCurriculumIds } from './checks.js'
@@ -73,7 +73,10 @@ export function generateDiagnostics(rawInput = {}) {
   const phases = PHASES.map(phase => {
     const items = bank ? clone(bank[phase.key]) : skeletonPhase(phase, input.chapter, input.language)
     for (const item of items) {
-      if (bank) localizeAnswerItem(item, input.language, 'diagnostic')
+      if (bank) {
+        localizeAnswerItem(item, input.language, 'diagnostic')
+        mapTemplateCurriculum(item, input.curriculumPack)
+      }
       item.phase = phase.key
       item.points = 1
       sanitizeCurriculumIds(item, knownIds)

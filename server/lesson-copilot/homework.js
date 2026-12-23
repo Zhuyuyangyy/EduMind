@@ -6,7 +6,7 @@
 import { offlineMode, requestLessonJson } from './generation.js'
 import { checkAnswer, mergeAnswerReports, validateAnswerItems } from './answer-validation.js'
 import { verificationReport } from './review.js'
-import { getClauses } from './curriculum/index.js'
+import { getClauses, mapTemplateCurriculum } from './curriculum/index.js'
 import { bilingualReferences, localizeAnswerItem, tierEnglish, generationPrompt } from './localization.js'
 import { normalizeInput } from './lesson-design.js'
 import { bandForRatio } from './diagnostics.js'
@@ -121,7 +121,10 @@ export function buildOfflineHomework(rawInput = {}, options = {}, extraWarnings 
   const tiers = TIERS.map(tier => {
     const problems = bank ? clone(bank[tier.key]) : skeletonTier(tier, input.chapter, input.language)
     for (const problem of problems) {
-      if (bank) localizeAnswerItem(problem, input.language, 'homework')
+      if (bank) {
+        localizeAnswerItem(problem, input.language, 'homework')
+        mapTemplateCurriculum(problem, input.curriculumPack)
+      }
       sanitizeCurriculumIds(problem, knownIds)
     }
     const [label, goal] = input.language === 'en' ? tierEnglish[tier.key] : [tier.label, tier.goal]

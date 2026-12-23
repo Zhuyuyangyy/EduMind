@@ -30,11 +30,27 @@ registerCurriculumPack({
   source_url: store.standard.url, verified: true, simulated: false,
   clauses: store.clauses.map(clause => ({ ...clause, source_url: clause.source.url })),
 })
+const ccss = JSON.parse(readFileSync(new URL('./ccss-g7-g8-algebra.json', import.meta.url), 'utf8'))
 registerCurriculumPack({
-  metadata: { id: 'us-common-core', title: 'US Common Core Mathematics', displayTitle: 'US Common Core Mathematics', grades: '7–8', version: 'Planned', status: 'Planned / pending source verification' },
-  source_url: null, verified: false, simulated: true,
-  clauses: [{ id: 'CCSS-PLANNED', text: '', verified: false, source_url: null, simulated: true, status: 'Planned / pending source verification', kind: 'placeholder', source: { section: 'Planned / pending source verification' }, tags: [] }],
+  metadata: { id: 'us-common-core', title: ccss.title, displayTitle: 'US Common Core Mathematics — Grade 7–8 algebra', grades: '7–8', version: ccss.version, status: '17 supplied source-verified clauses; alignment requires teacher review' },
+  source_url: ccss.sources[1].url, verified: true, simulated: false,
+  sources: ccss.sources, not_verified: ccss.not_verified,
+  clauses: ccss.standards.map(clause => ({ ...clause, kind: clause.domain, source: { document: ccss.title, section: clause.cluster_heading, url: clause.source_url }, tags: [] })),
 })
+
+// Curated template mappings identify candidate alignment, not independent pedagogical verification.
+export function mapTemplateCurriculum(item, packId) {
+  if (packId !== 'us-common-core') return
+  const mapping = {
+    'M22-4-ALG-EQ-01': ['7.EE.B.4'],
+    'M22-4-ALG-EQ-02': ['8.EE.C.7'],
+    'M22-4-ALG-EQ-08': ['7.EE.B.4'],
+    'M22-4-ALG-EQ-REQ-01': ['8.EE.C.7'],
+    'M22-4-ALG-EQ-REQ-02': ['7.EE.B.4'],
+    'M22-4-ALG-EQ-TIP-01': ['7.EE.B.4'],
+  }
+  item.curriculumIds = [...new Set((item.curriculumIds || []).flatMap(id => mapping[id] || []))]
+}
 
 export const loadCurriculumStore = () => store
 export function getCurriculumPack(id = 'cn-math-2022') {

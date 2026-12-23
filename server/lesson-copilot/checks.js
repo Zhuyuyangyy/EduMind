@@ -10,7 +10,8 @@ export function sanitizeCurriculumIds(item, knownIds = new Set(getClauseIds())) 
   const kept = [...new Set(raw.filter(id => typeof id === 'string' && knownIds.has(id)))]
   const dropped = raw.filter(id => !kept.includes(id))
   item.curriculumIds = kept
-  if (kept.length === 0) item.unverified = true
+  if (dropped.length) item.unverifiedCurriculumIds = [...new Set([...(item.unverifiedCurriculumIds || []), ...dropped])]
+  if (kept.length === 0 || item.unverifiedCurriculumIds?.length) item.unverified = true
   else delete item.unverified
   return dropped
 }

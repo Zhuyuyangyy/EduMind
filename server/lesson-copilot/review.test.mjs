@@ -68,9 +68,10 @@ for (const language of ['en', 'zh']) for (const curriculumPack of ['cn-math-2022
     assert.match(toMarkdown(mapping), language === 'en' ? /Curriculum alignment/ : /课标对应表/)
     const report = verificationReport(sources, checkLessonSources(sources))
     if (curriculumPack === 'us-common-core') {
-      assert.ok(report.results.every(r => r.curriculumEvidence.label === 'Unverified' && r.curriculumEvidence.simulated))
-      assert.equal(mapping.summary.mappedItems, 0)
-      assert.equal(mapping.coverage[0].verified, false)
+      assert.ok(report.results.every(r => !r.curriculumEvidence.simulated))
+      assert.ok(mapping.summary.mappedItems > 0)
+      assert.ok(mapping.coverage.every(clause => clause.verified))
+      assert.equal(mapping.coverage.length, 17)
     }
     for (const item of report.results) reviewLessonItem(sources, item.key, 'approve', report)
     const result = await exportLessonPptx(sources)
@@ -85,9 +86,10 @@ for (const language of ['en', 'zh']) for (const curriculumPack of ['cn-math-2022
       assert.ok(!/[\u4e00-\u9fff]/.test(JSON.stringify(teaching)))
     }
     if (curriculumPack === 'us-common-core') {
-      assert.match(xml, /simulated; Planned \/ pending source verification/)
+      assert.match(xml, /Common Core/)
       assert.ok(!xml.includes('M22-'))
-      assert.match(renderLessonResultHtml(result), /simulated/)
+      assert.ok(!xml.includes('simulated; Planned'))
+      assert.match(renderLessonResultHtml(result), /Verified/)
     }
   })
 
@@ -98,7 +100,7 @@ for (const language of ['en', 'zh']) for (const curriculumPack of ['cn-math-2022
       let lesson = await response.json()
       const route = `/api/lessons/${lesson.id}`
       assert.equal((await request(route + '/export', {})).status, 409, 'direct export bypassed unapproved gate')
-      for (const payload of [{ approved: true }, { sources: lesson.sources }, { items: [{ id: 'FORGED', review: { status: 'approved' } }] }, { skipValidation: true }]) assert.equal((await request(route + '/export', payload)).status, 400)
+      for (const payload of [{ approved: true }, { sources: { design: { examples: [{ solution: 'x = 999', review: { status: 'approved' } }] } } }, { items: [{ id: 'FORGED', review: { status: 'approved' } }] }, { skipValidation: true }]) assert.equal((await request(route + '/export', payload)).status, 400)
       const postReview = async (key, action, changes, extra) => {
         const response = await request(route + '/review', { key, action, changes, expectedVersion: lesson.version, fingerprint: entry(lesson, key).fingerprint, ...extra })
         if (response.ok) lesson = await response.json()
@@ -148,16 +150,17 @@ for (const language of ['en', 'zh']) for (const curriculumPack of ['cn-math-2022
   })
 }
 
-test('T4: Common Core placeholder contains no quotations, invented source URL or verified clauses', () => {
+test('T6: Common Core retains the supplied 17 source-verified clauses and excludes outside IDs', () => {
   const pack = getCurriculumPack('us-common-core')
-  assert.equal(pack.verified, false)
-  assert.equal(pack.simulated, true)
-  assert.equal(pack.source_url, null)
-  assert.equal(pack.metadata.status, 'Planned / pending source verification')
-  assert.ok(pack.clauses.every(clause => clause.text === '' && clause.source_url === null && !clause.verified && clause.simulated))
-  const evidence = curriculumEvidence({ curriculumIds: ['CCSS-PLANNED'], verified: true }, 'us-common-core')
-  assert.equal(evidence.label, 'Unverified')
-  assert.equal(evidence.clauses[0].text, '')
+  assert.equal(pack.verified, true)
+  assert.equal(pack.simulated, false)
+  assert.equal(pack.clauses.length, 17)
+  assert.ok(pack.clauses.every(clause => clause.verified && clause.source_url && clause.verified_by))
+  assert.equal(pack.not_verified.length, 2)
+  for (const ids of [[], ['CCSS-PLANNED'], ['8.EE.C.7', '8.EE.C.99']]) {
+    assert.equal(curriculumEvidence({ curriculumIds: ids, verified: true }, 'us-common-core').label, 'Unverified')
+  }
+  assert.equal(curriculumEvidence({ curriculumIds: ['8.EE.C.7'] }, 'us-common-core').label, 'Verified')
 })
 test('T4: registered third-party pack is scoped, immutable and cannot claim simulated verification', () => {
   const cn = getCurriculumPack()
@@ -176,9 +179,9 @@ for (const language of ['en', 'zh']) test(`T4: fake model prompts specify ${lang
     const result = await generate(input, { generate: async p => { prompt = p; return { data, fallbackUsed: false } } })
     assert.equal(result.mode, 'live')
     assert.match(prompt.systemPrompt, language === 'en' ? /in English/ : /in Simplified Chinese/)
-    assert.match(prompt.systemPrompt, /pending source verification/)
+    assert.match(prompt.systemPrompt, /8.EE.C.7/)
     assert.ok(!prompt.systemPrompt.includes('M22-'))
-    assert.ok(result.verificationReport.results.every(r => r.curriculumEvidence.status === 'unverified'))
+    assert.ok(result.verificationReport.results.some(r => r.curriculumEvidence.status === 'verified'))
   }
 })
 test('T5: fake model wrong answer exposes independent solver result, not forged check.solution', async () => {
@@ -322,7 +325,7 @@ for (const curriculumPack of ['cn-math-2022', 'us-common-core']) test(`T5 browse
       await expect(e2.getByRole('button', { name: 'Approve', exact: true })).toBeDisabled()
       await expect(e2.getByText('Excluded from PPTX', { exact: true })).toBeVisible()
       await expect(e2.getByText('x = 999', { exact: true }).first()).toBeVisible()
-      if (curriculumPack === 'us-common-core') await expect(e2.getByText('simulated — Planned / pending source verification', { exact: true })).toBeVisible()
+      if (curriculumPack === 'us-common-core') await expect(e2.getByText('Verified', { exact: true })).toBeVisible()
       if (process.env.VERILESSON_EVIDENCE_DIR) await e2.screenshot({ path: join(process.env.VERILESSON_EVIDENCE_DIR, `${curriculumPack}-interception.png`) })
       const downloaded = page.waitForEvent('download')
       await page.locator('#export').click()

@@ -7,7 +7,8 @@
 import { offlineMode, requestLessonJson } from './generation.js'
 import { validateAnswerItems } from './answer-validation.js'
 import { verificationReport, lessonItems } from './review.js'
-import { getClauses, getCurriculumPack } from './curriculum/index.js'
+import { getClauses, getCurriculumPack, mapTemplateCurriculum } from './curriculum/index.js'
+import { sanitizeCurriculumIds } from './checks.js'
 import { bilingualReferences, localizeLessonBody, generationPrompt } from './localization.js'
 import { LESSON_DESIGN_SCHEMA, LESSON_DESIGN_SCHEMA_VERSION, MIN_ACTIVITIES, validateLessonDesign } from './schema.js'
 import * as linearEquationTemplate from './templates/yiyuan-yici-fangcheng.js'
@@ -37,15 +38,7 @@ function curriculumSource(input) {
 }
 
 /** 课标 id 清洗：去掉未收录的 id；为空则标记 unverified。返回被丢弃的 id。 */
-function sanitizeMapped(item, knownIds) {
-  const raw = Array.isArray(item.curriculumIds) ? item.curriculumIds : []
-  const kept = [...new Set(raw.filter(id => typeof id === 'string' && knownIds.has(id)))]
-  const dropped = raw.filter(id => !kept.includes(id))
-  item.curriculumIds = kept
-  if (kept.length === 0) item.unverified = true
-  else delete item.unverified
-  return dropped
-}
+const sanitizeMapped = sanitizeCurriculumIds
 
 function findTemplate(chapter) {
   if (linearEquationTemplate.CHAPTER_KEYWORDS.some(keyword => chapter.includes(keyword))) return linearEquationTemplate
@@ -109,7 +102,10 @@ export function buildOfflineLessonDesign(rawInput = {}, extraWarnings = []) {
   }
 
   for (const key of ['objectives', 'keyPoints', 'difficulties', 'examples']) {
-    for (const item of body[key]) sanitizeMapped(item, knownIds)
+    for (const item of body[key]) {
+      if (template) mapTemplateCurriculum(item, input.curriculumPack)
+      sanitizeMapped(item, knownIds)
+    }
   }
 
   const design = {

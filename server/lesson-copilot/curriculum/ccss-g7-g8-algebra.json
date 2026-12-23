@@ -1,0 +1,295 @@
+{
+  "pack_id": "ccss-math-g7-g8-algebra",
+  "title": "Common Core State Standards for Mathematics — Grade 7–8 algebra (7.EE, 8.EE, 8.F)",
+  "version": "CCSS-M 2010",
+  "sources": [
+    {
+      "name": "Common Core State Standards for Mathematics (CCSSI, 2010; PDF last modified 2013-03-04)",
+      "url": "https://corestandards.org/wp-content/uploads/2023/09/Math_Standards1.pdf",
+      "pages": "Grade 7 pp.49-50, Grade 8 pp.54-55"
+    },
+    {
+      "name": "CCSSO ADA-compliant Common Core State Standards for Mathematics (PDF modified 2017-12-07; source of cluster-lettered IDs)",
+      "url": "https://learning.ccsso.org/wp-content/uploads/2022/11/ADA-Compliant-Math-Standards.pdf"
+    }
+  ],
+  "not_verified": [
+    {
+      "scope": "thecorestandards.org per-standard web pages",
+      "reason": "returned HTTP 511 on 2026-12-22; not used"
+    },
+    {
+      "scope": "CCSS licence/attribution wording",
+      "reason": "not checked against the official public licence page; check before printing in Deck"
+    }
+  ],
+  "standards": [
+    {
+      "id": "7.EE.A.1",
+      "grade": 7,
+      "domain": "7.EE",
+      "cluster": "A",
+      "cluster_heading": "Use properties of operations to generate equivalent expressions.",
+      "text": "Apply properties of operations as strategies to add, subtract, factor, and expand linear expressions with rational coefficients.",
+      "notes": [],
+      "source_url": "https://learning.ccsso.org/wp-content/uploads/2022/11/ADA-Compliant-Math-Standards.pdf",
+      "cross_check_url": "https://corestandards.org/wp-content/uploads/2023/09/Math_Standards1.pdf",
+      "version": "CCSS-M 2010",
+      "verified": true,
+      "verified_at": "2026-12-22",
+      "verified_by": "Hark: text extracted from both official PDFs and compared; wording identical apart from line breaks"
+    },
+    {
+      "id": "7.EE.A.2",
+      "grade": 7,
+      "domain": "7.EE",
+      "cluster": "A",
+      "cluster_heading": "Use properties of operations to generate equivalent expressions.",
+      "text": "Understand that rewriting an expression in different forms in a problem context can shed light on the problem and how the quantities in it are related. For example, a + 0.05a = 1.05a means that “increase by 5%” is the same as “multiply by 1.05.”",
+      "notes": [],
+      "source_url": "https://learning.ccsso.org/wp-content/uploads/2022/11/ADA-Compliant-Math-Standards.pdf",
+      "cross_check_url": "https://corestandards.org/wp-content/uploads/2023/09/Math_Standards1.pdf",
+      "version": "CCSS-M 2010",
+      "verified": true,
+      "verified_at": "2026-12-22",
+      "verified_by": "Hark: text extracted from both official PDFs and compared; wording identical apart from line breaks"
+    },
+    {
+      "id": "7.EE.B.3",
+      "grade": 7,
+      "domain": "7.EE",
+      "cluster": "B",
+      "cluster_heading": "Solve real-life and mathematical problems using numerical and algebraic expressions and equations.",
+      "text": "Solve multi-step real-life and mathematical problems posed with positive and negative rational numbers in any form (whole numbers, fractions, and decimals), using tools strategically. Apply properties of operations to calculate with numbers in any form; convert between forms as appropriate; and assess the reasonableness of answers using mental computation and estimation strategies. For example: If a woman making $25 an hour gets a 10% raise, she will make an additional 1/10 of her salary an hour, or $2.50, for a new salary of $27.50. If you want to place a towel bar 9 3/4 inches long in the center of a door that is 27 1/2 inches wide, you will need to place the bar about 9 inches from each edge; this estimate can be used as a check on the exact computation.",
+      "notes": [],
+      "source_url": "https://learning.ccsso.org/wp-content/uploads/2022/11/ADA-Compliant-Math-Standards.pdf",
+      "cross_check_url": "https://corestandards.org/wp-content/uploads/2023/09/Math_Standards1.pdf",
+      "version": "CCSS-M 2010",
+      "verified": true,
+      "verified_at": "2026-12-22",
+      "verified_by": "Hark: text extracted from both official PDFs and compared; wording identical apart from line breaks"
+    },
+    {
+      "id": "7.EE.B.4",
+      "grade": 7,
+      "domain": "7.EE",
+      "cluster": "B",
+      "cluster_heading": "Solve real-life and mathematical problems using numerical and algebraic expressions and equations.",
+      "text": "Use variables to represent quantities in a real-world or mathematical problem, and construct simple equations and inequalities to solve problems by reasoning about the quantities. a. Solve word problems leading to equations of the form px + q = r and p(x + q) = r, where p, q, and r are specific rational numbers. Solve equations of these forms fluently. Compare an algebraic solution to an arithmetic solution, identifying the sequence of the operations used in each approach. For example, the perimeter of a rectangle is 54 cm. Its length is 6 cm. What is its width? b. Solve word problems leading to inequalities of the form px + q > r or px + q < r, where p, q, and r are specific rational numbers. Graph the solution set of the inequality and interpret it in the context of the problem. For example: As a salesperson, you are paid $50 per week plus $3 per sale. This week you want your pay to be at least $100. Write an inequality for the number of sales you need to make, and describe the solutions.",
+      "notes": [],
+      "source_url": "https://learning.ccsso.org/wp-content/uploads/2022/11/ADA-Compliant-Math-Standards.pdf",
+      "cross_check_url": "https://corestandards.org/wp-content/uploads/2023/09/Math_Standards1.pdf",
+      "version": "CCSS-M 2010",
+      "verified": true,
+      "verified_at": "2026-12-22",
+      "verified_by": "Hark: text extracted from both official PDFs and compared; wording identical apart from line breaks"
+    },
+    {
+      "id": "8.EE.A.1",
+      "grade": 8,
+      "domain": "8.EE",
+      "cluster": "A",
+      "cluster_heading": "Work with radicals and integer exponents.",
+      "text": "Know and apply the properties of integer exponents to generate equivalent numerical expressions. For example, 3² × 3⁻⁵ = 3⁻³ = 1/3³ = 1/27.",
+      "notes": [
+        "superscript restored: \"32 × 3–5 = 3–3 = 1/33 = 1/27\" -> \"3² × 3⁻⁵ = 3⁻³ = 1/3³ = 1/27\" (checked against rendered PDF pages 54-55 of 2010 edition)"
+      ],
+      "source_url": "https://learning.ccsso.org/wp-content/uploads/2022/11/ADA-Compliant-Math-Standards.pdf",
+      "cross_check_url": "https://corestandards.org/wp-content/uploads/2023/09/Math_Standards1.pdf",
+      "version": "CCSS-M 2010",
+      "verified": true,
+      "verified_at": "2026-12-22",
+      "verified_by": "Hark: text extracted from both official PDFs and compared; wording identical apart from line breaks"
+    },
+    {
+      "id": "8.EE.A.2",
+      "grade": 8,
+      "domain": "8.EE",
+      "cluster": "A",
+      "cluster_heading": "Work with radicals and integer exponents.",
+      "text": "Use square root and cube root symbols to represent solutions to equations of the form x² = p and x³ = p, where p is a positive rational number. Evaluate square roots of small perfect squares and cube roots of small perfect cubes. Know that √2 is irrational.",
+      "notes": [
+        "superscript restored: \"x2 = p and x3 = p\" -> \"x² = p and x³ = p\" (checked against rendered PDF pages 54-55 of 2010 edition)"
+      ],
+      "source_url": "https://learning.ccsso.org/wp-content/uploads/2022/11/ADA-Compliant-Math-Standards.pdf",
+      "cross_check_url": "https://corestandards.org/wp-content/uploads/2023/09/Math_Standards1.pdf",
+      "version": "CCSS-M 2010",
+      "verified": true,
+      "verified_at": "2026-12-22",
+      "verified_by": "Hark: text extracted from both official PDFs and compared; wording identical apart from line breaks"
+    },
+    {
+      "id": "8.EE.A.3",
+      "grade": 8,
+      "domain": "8.EE",
+      "cluster": "A",
+      "cluster_heading": "Work with radicals and integer exponents.",
+      "text": "Use numbers expressed in the form of a single digit times an integer power of 10 to estimate very large or very small quantities, and to express how many times as much one is than the other. For example, estimate the population of the United States as 3 × 10⁸ and the population of the world as 7 × 10⁹ , and determine that the world population is more than 20 times larger.",
+      "notes": [
+        "superscript restored: \"3 × 108\" -> \"3 × 10⁸\" (checked against rendered PDF pages 54-55 of 2010 edition)",
+        "superscript restored: \"7 × 109\" -> \"7 × 10⁹\" (checked against rendered PDF pages 54-55 of 2010 edition)"
+      ],
+      "source_url": "https://learning.ccsso.org/wp-content/uploads/2022/11/ADA-Compliant-Math-Standards.pdf",
+      "cross_check_url": "https://corestandards.org/wp-content/uploads/2023/09/Math_Standards1.pdf",
+      "version": "CCSS-M 2010",
+      "verified": true,
+      "verified_at": "2026-12-22",
+      "verified_by": "Hark: text extracted from both official PDFs and compared; wording identical apart from line breaks"
+    },
+    {
+      "id": "8.EE.A.4",
+      "grade": 8,
+      "domain": "8.EE",
+      "cluster": "A",
+      "cluster_heading": "Work with radicals and integer exponents.",
+      "text": "Perform operations with numbers expressed in scientific notation, including problems where both decimal and scientific notation are used. Use scientific notation and choose units of appropriate size for measurements of very large or very small quantities (e.g., use millimeters per year for seafloor spreading). Interpret scientific notation that has been generated by technology.",
+      "notes": [],
+      "source_url": "https://learning.ccsso.org/wp-content/uploads/2022/11/ADA-Compliant-Math-Standards.pdf",
+      "cross_check_url": "https://corestandards.org/wp-content/uploads/2023/09/Math_Standards1.pdf",
+      "version": "CCSS-M 2010",
+      "verified": true,
+      "verified_at": "2026-12-22",
+      "verified_by": "Hark: text extracted from both official PDFs and compared; wording identical apart from line breaks"
+    },
+    {
+      "id": "8.EE.B.5",
+      "grade": 8,
+      "domain": "8.EE",
+      "cluster": "B",
+      "cluster_heading": "Understand the connections between proportional relationships, lines, and linear equations.",
+      "text": "Graph proportional relationships, interpreting the unit rate as the slope of the graph. Compare two different proportional relationships represented in different ways. For example, compare a distance-time graph to a distance-time equation to determine which of two moving objects has greater speed.",
+      "notes": [],
+      "source_url": "https://learning.ccsso.org/wp-content/uploads/2022/11/ADA-Compliant-Math-Standards.pdf",
+      "cross_check_url": "https://corestandards.org/wp-content/uploads/2023/09/Math_Standards1.pdf",
+      "version": "CCSS-M 2010",
+      "verified": true,
+      "verified_at": "2026-12-22",
+      "verified_by": "Hark: text extracted from both official PDFs and compared; wording identical apart from line breaks"
+    },
+    {
+      "id": "8.EE.B.6",
+      "grade": 8,
+      "domain": "8.EE",
+      "cluster": "B",
+      "cluster_heading": "Understand the connections between proportional relationships, lines, and linear equations.",
+      "text": "Use similar triangles to explain why the slope m is the same between any two distinct points on a non-vertical line in the coordinate plane; derive the equation y = mx for a line through the origin and the equation y = mx + b for a line intercepting the vertical axis at b.",
+      "notes": [],
+      "source_url": "https://learning.ccsso.org/wp-content/uploads/2022/11/ADA-Compliant-Math-Standards.pdf",
+      "cross_check_url": "https://corestandards.org/wp-content/uploads/2023/09/Math_Standards1.pdf",
+      "version": "CCSS-M 2010",
+      "verified": true,
+      "verified_at": "2026-12-22",
+      "verified_by": "Hark: text extracted from both official PDFs and compared; wording identical apart from line breaks"
+    },
+    {
+      "id": "8.EE.C.7",
+      "grade": 8,
+      "domain": "8.EE",
+      "cluster": "C",
+      "cluster_heading": "Analyze and solve linear equations and pairs of simultaneous linear equations.",
+      "text": "Solve linear equations in one variable. a. Give examples of linear equations in one variable with one solution, infinitely many solutions, or no solutions. Show which of these possibilities is the case by successively transforming the given equation into simpler forms, until an equivalent equation of the form x = a, a = a, or a = b results (where a and b are different numbers). b. Solve linear equations with rational number coefficients, including equations whose solutions require expanding expressions using the distributive property and collecting like terms.",
+      "notes": [],
+      "source_url": "https://learning.ccsso.org/wp-content/uploads/2022/11/ADA-Compliant-Math-Standards.pdf",
+      "cross_check_url": "https://corestandards.org/wp-content/uploads/2023/09/Math_Standards1.pdf",
+      "version": "CCSS-M 2010",
+      "verified": true,
+      "verified_at": "2026-12-22",
+      "verified_by": "Hark: text extracted from both official PDFs and compared; wording identical apart from line breaks"
+    },
+    {
+      "id": "8.EE.C.8",
+      "grade": 8,
+      "domain": "8.EE",
+      "cluster": "C",
+      "cluster_heading": "Analyze and solve linear equations and pairs of simultaneous linear equations.",
+      "text": "Analyze and solve pairs of simultaneous linear equations. a. Understand that solutions to a system of two linear equations in two variables correspond to points of intersection of their graphs, because points of intersection satisfy both equations simultaneously. b. Solve systems of two linear equations in two variables algebraically, and estimate solutions by graphing the equations. Solve simple cases by inspection. For example, 3x + 2y = 5 and 3x + 2y = 6 have no solution because 3x + 2y cannot simultaneously be 5 and 6. c. Solve real-world and mathematical problems leading to two linear equations in two variables. For example, given coordinates for two pairs of points, determine whether the line through the first pair of points intersects the line through the second pair.",
+      "notes": [],
+      "source_url": "https://learning.ccsso.org/wp-content/uploads/2022/11/ADA-Compliant-Math-Standards.pdf",
+      "cross_check_url": "https://corestandards.org/wp-content/uploads/2023/09/Math_Standards1.pdf",
+      "version": "CCSS-M 2010",
+      "verified": true,
+      "verified_at": "2026-12-22",
+      "verified_by": "Hark: text extracted from both official PDFs and compared; wording identical apart from line breaks"
+    },
+    {
+      "id": "8.F.A.1",
+      "grade": 8,
+      "domain": "8.F",
+      "cluster": "A",
+      "cluster_heading": "Define, evaluate, and compare functions.",
+      "text": "Understand that a function is a rule that assigns to each input exactly one output. The graph of a function is the set of ordered pairs consisting of an input and the corresponding output.¹",
+      "notes": [
+        "superscript restored: \"output.1\" -> \"output.¹\" (checked against rendered PDF pages 54-55 of 2010 edition)"
+      ],
+      "footnote": "¹Function notation is not required in Grade 8.",
+      "source_url": "https://learning.ccsso.org/wp-content/uploads/2022/11/ADA-Compliant-Math-Standards.pdf",
+      "cross_check_url": "https://corestandards.org/wp-content/uploads/2023/09/Math_Standards1.pdf",
+      "version": "CCSS-M 2010",
+      "verified": true,
+      "verified_at": "2026-12-22",
+      "verified_by": "Hark: text extracted from both official PDFs and compared; wording identical apart from line breaks"
+    },
+    {
+      "id": "8.F.A.2",
+      "grade": 8,
+      "domain": "8.F",
+      "cluster": "A",
+      "cluster_heading": "Define, evaluate, and compare functions.",
+      "text": "Compare properties of two functions each represented in a different way (algebraically, graphically, numerically in tables, or by verbal descriptions). For example, given a linear function represented by a table of values and a linear function represented by an algebraic expression, determine which function has the greater rate of change.",
+      "notes": [],
+      "source_url": "https://learning.ccsso.org/wp-content/uploads/2022/11/ADA-Compliant-Math-Standards.pdf",
+      "cross_check_url": "https://corestandards.org/wp-content/uploads/2023/09/Math_Standards1.pdf",
+      "version": "CCSS-M 2010",
+      "verified": true,
+      "verified_at": "2026-12-22",
+      "verified_by": "Hark: text extracted from both official PDFs and compared; wording identical apart from line breaks"
+    },
+    {
+      "id": "8.F.A.3",
+      "grade": 8,
+      "domain": "8.F",
+      "cluster": "A",
+      "cluster_heading": "Define, evaluate, and compare functions.",
+      "text": "Interpret the equation y = mx + b as defining a linear function, whose graph is a straight line; give examples of functions that are not linear. For example, the function A = s² giving the area of a square as a function of its side length is not linear because its graph contains the points (1,1), (2,4) and (3,9), which are not on a straight line.",
+      "notes": [
+        "superscript restored: \"A = s2\" -> \"A = s²\" (checked against rendered PDF pages 54-55 of 2010 edition)"
+      ],
+      "source_url": "https://learning.ccsso.org/wp-content/uploads/2022/11/ADA-Compliant-Math-Standards.pdf",
+      "cross_check_url": "https://corestandards.org/wp-content/uploads/2023/09/Math_Standards1.pdf",
+      "version": "CCSS-M 2010",
+      "verified": true,
+      "verified_at": "2026-12-22",
+      "verified_by": "Hark: text extracted from both official PDFs and compared; wording identical apart from line breaks"
+    },
+    {
+      "id": "8.F.B.4",
+      "grade": 8,
+      "domain": "8.F",
+      "cluster": "B",
+      "cluster_heading": "Use functions to model relationships between quantities.",
+      "text": "Construct a function to model a linear relationship between two quantities. Determine the rate of change and initial value of the function from a description of a relationship or from two (x, y) values, including reading these from a table or from a graph. Interpret the rate of change and initial value of a linear function in terms of the situation it models, and in terms of its graph or a table of values.",
+      "notes": [],
+      "source_url": "https://learning.ccsso.org/wp-content/uploads/2022/11/ADA-Compliant-Math-Standards.pdf",
+      "cross_check_url": "https://corestandards.org/wp-content/uploads/2023/09/Math_Standards1.pdf",
+      "version": "CCSS-M 2010",
+      "verified": true,
+      "verified_at": "2026-12-22",
+      "verified_by": "Hark: text extracted from both official PDFs and compared; wording identical apart from line breaks"
+    },
+    {
+      "id": "8.F.B.5",
+      "grade": 8,
+      "domain": "8.F",
+      "cluster": "B",
+      "cluster_heading": "Use functions to model relationships between quantities.",
+      "text": "Describe qualitatively the functional relationship between two quantities by analyzing a graph (e.g., where the function is increasing or decreasing, linear or nonlinear). Sketch a graph that exhibits the qualitative features of a function that has been described verbally. Geometry 8.G",
+      "notes": [],
+      "source_url": "https://learning.ccsso.org/wp-content/uploads/2022/11/ADA-Compliant-Math-Standards.pdf",
+      "cross_check_url": "https://corestandards.org/wp-content/uploads/2023/09/Math_Standards1.pdf",
+      "version": "CCSS-M 2010",
+      "verified": true,
+      "verified_at": "2026-12-22",
+      "verified_by": "Hark: text extracted from both official PDFs and compared; wording identical apart from line breaks"
+    }
+  ]
+}
