@@ -346,6 +346,7 @@ function addChrome(pptx, slide, title, footer, language) {
  * @returns {Promise<{buffer: Buffer, slides: Array<{section:string,title:string,kind:string}>, outputPath?: string}>}
  */
 export async function exportLessonPptx(sources = {}, options = {}) {
+  if (sources.design?.controlledTestCase) throw new Error('Controlled Test Case cannot be exported')
   const plan = planLessonSlides(sources)
   const { design, homework } = plan
   const input = design.input || {}

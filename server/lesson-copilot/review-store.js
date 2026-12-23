@@ -42,13 +42,21 @@ export class TeacherReviewStore {
     return { ...lesson, validationReport, verificationReport: report, input: lesson.sources.design.input, mode: lesson.sources.design.mode, degradationReason: lesson.sources.design.degradationReason }
   }
   get(id) { return this.snapshot(this.load(id)) }
-  async create(rawInput = {}) {
+  async create(rawInput = {}, { controlledTestCase = false } = {}) {
     if (!rawInput || typeof rawInput !== 'object' || Array.isArray(rawInput)) throw new ReviewError('Input must be an object')
     if (rawInput.language !== undefined && !['en', 'zh'].includes(rawInput.language)) throw new ReviewError('Language must be en or zh')
     let input
     try { input = normalizeInput(rawInput) } catch (error) { throw new ReviewError(error.message) }
     const sources = structuredClone(await this.createSources(input))
     for (const ref of lessonItems(sources)) delete ref.item.review
+    if (controlledTestCase) {
+      const target = sources.design.examples[1] || sources.design.examples[0]
+      const original = structuredClone(target)
+      Object.assign(target, { problem: input.language === 'zh' ? '解方程：5*x - 3 = 2*x + 9' : 'Solve: 5*x - 3 = 2*x + 9', solution: 'x = 999' })
+      delete target.answer
+      delete target.check
+      sources.design.controlledTestCase = { label: 'Controlled Test Case', errorOrigin: 'controlled-injection', notNatural: true, targetId: target.id, original, injectedAnswer: 'x = 999' }
+    }
     const lesson = { id: randomUUID(), version: 1, sources, history: [] }
     this.save(lesson)
     return this.snapshot(lesson)

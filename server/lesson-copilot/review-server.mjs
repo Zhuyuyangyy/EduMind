@@ -40,8 +40,9 @@ export function createReviewServer({ store, directory = 'output/verilesson/revie
       if (request.method === 'GET' && pathname === '/api/curriculum-packs') return send(200, listCurriculumPacks())
       if (request.method === 'POST' && pathname === '/api/lessons') {
         const body = await jsonBody(request)
-        if (Object.keys(body).some(key => key !== 'input')) throw new ReviewError('Only lesson input is accepted; client sources or approval flags are forbidden')
-        return send(201, await store.create(body.input))
+        if (Object.keys(body).some(key => !['input', 'controlledTestCase'].includes(key))) throw new ReviewError('Only lesson input and controlledTestCase are accepted; client sources or approval flags are forbidden')
+        if (body.controlledTestCase !== undefined && typeof body.controlledTestCase !== 'boolean') throw new ReviewError('controlledTestCase must be boolean')
+        return send(201, await store.create(body.input, { controlledTestCase: body.controlledTestCase }))
       }
       const match = pathname.match(/^\/api\/lessons\/([0-9a-f-]{36})(?:\/(review|export|report\.html))?$/)
       if (!match) throw new ReviewError('Not found', 404)
@@ -53,6 +54,7 @@ export function createReviewServer({ store, directory = 'output/verilesson/revie
         const body = await jsonBody(request)
         if (Object.keys(body).length) throw new ReviewError('Export accepts no client items, sources, approval flags or overrides')
         const lesson = store.get(id)
+        if (lesson.sources.design.controlledTestCase) throw new ReviewError('Controlled Test Case cannot be exported', 409)
         if (!lesson.verificationReport.eligibleCount) throw new ReviewError('No approved items with passed verification to export', 409)
         // The persisted source is the only authority. The exporter independently rechecks every answer.
         const result = await exportLessonPptx(lesson.sources)

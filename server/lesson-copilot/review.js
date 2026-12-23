@@ -23,8 +23,10 @@ export function verificationReport(sources, answerReport) {
     const answerBearing = ['example', 'homework', 'diagnostic'].includes(ref.itemType)
     const status = checked ? checked.verificationStatus || (checked.status === 'passed' ? 'passed' : checked.status === 'rejected' ? 'failed' : 'unverified') : answerBearing ? 'unverified' : 'passed'
     const reviewStatus = isApproved(ref.item, ref.input) ? 'approved' : ref.item.review?.status === 'rejected' ? 'rejected' : 'pending'
-    const eligible = reviewStatus === 'approved' && status === 'passed'
+    const controlledTestCase = !!sources.design?.controlledTestCase
+    const eligible = !controlledTestCase && reviewStatus === 'approved' && status === 'passed'
     return {
+      controlledTestCase,
       key: ref.key, itemType: ref.itemType, itemId: ref.itemId, itemIndex: ref.itemIndex, group: ref.group,
       text: ref.item.problem ?? ref.item.question ?? ref.item.text ?? `${ref.item.title}: ${ref.item.description}`,
       generatedAnswer: checked?.generatedAnswer ?? ref.item.answer ?? ref.item.solution ?? null,
@@ -33,7 +35,7 @@ export function verificationReport(sources, answerReport) {
       status, reason: checked?.reason || (answerBearing ? checked?.method : 'Content-only item; mathematical solver not applicable. Teacher review required.'),
       curriculumEvidence: curriculumEvidence(ref.item, ref.input.curriculumPack),
       reviewStatus, fingerprint: itemFingerprint(ref.item, ref.input), eligible,
-      exportBlockReason: eligible ? null : status !== 'passed' ? `Verification ${status}` : `Teacher review ${reviewStatus}`,
+      exportBlockReason: controlledTestCase ? 'Controlled Test Case — not exportable' : eligible ? null : status !== 'passed' ? `Verification ${status}` : `Teacher review ${reviewStatus}`,
     }
   })
   for (const checked of answerReport.results.filter(result => result.origin)) results.push({ ...checked, key: null, status: checked.verificationStatus || (checked.status === 'rejected' ? 'failed' : 'unverified'), reviewStatus: 'discarded', eligible: false, exportBlockReason: 'Discarded model item' })
@@ -46,6 +48,7 @@ export function reviewLessonItem(sources, key, action, report) {
   if (!ref) throw new Error('Unknown item')
   if (!['approve', 'reject'].includes(action)) throw new Error('Unknown review action')
   const result = report.results.find(item => item.key === key)
+  if (action === 'approve' && sources.design?.controlledTestCase) throw new Error('Controlled Test Case cannot be approved or exported')
   if (action === 'approve' && (!result || result.status !== 'passed' || result.fingerprint !== itemFingerprint(ref.item, ref.input))) throw new Error('Verification must pass before approval')
   ref.item.review = { status: action === 'approve' ? 'approved' : 'rejected', fingerprint: itemFingerprint(ref.item, ref.input) }
   return ref.item
