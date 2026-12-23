@@ -16,6 +16,7 @@
     "lesson:pptx": "node server/lesson-copilot/export-pptx.mjs",
     "lesson:review": "node server/lesson-copilot/review-server.mjs",
     "lesson:access": "node server/lesson-copilot/access-cli.mjs",
+    "lesson:benchmark": "node server/lesson-copilot/benchmark.mjs",
     "experiment:anomaly": "node experiments/run-anomaly-tests.mjs",
     "experiment:baseline": "node experiments/capture-baseline.mjs",
     "experiment:learning-cycle": "node experiments/run-learning-cycle-cases.mjs",

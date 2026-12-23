@@ -1,0 +1,33 @@
+{
+  "schemaVersion": "lesson-benchmark-raw/v0.1",
+  "source": "fixed-offline-fixture",
+  "realModel": false,
+  "provenance": "Manually encoded raw sample outputs, NOT captured model responses. Stored independently from the reference-answer corpus. Controlled answers are mutated by the runner, never relabeled as natural model errors.",
+  "outputs": [
+    {"id":"Q01","solution":"x = 4"}, {"id":"Q02","solution":"x = 5"},
+    {"id":"Q03","solution":"x = -2"}, {"id":"Q04","solution":"x = 10"},
+    {"id":"Q05","solution":"x = 6"}, {"id":"Q06","solution":"x = -4"},
+    {"id":"Q07","solution":"x = 5"}, {"id":"Q08","solution":"x = 5"},
+    {"id":"Q09","solution":"x = 1.5"}, {"id":"Q10","solution":"x = 0"},
+    {"id":"Q11","solution":"x = 9"}, {"id":"Q12","solution":"x = -2"},
+    {"id":"Q13","solution":"x = 8"}, {"id":"Q14","solution":"x = -12"},
+    {"id":"Q15","solution":"x = -5"}, {"id":"Q16","solution":"x = 2"},
+    {"id":"Q17","solution":"x = 2.5"}, {"id":"Q18","solution":"x = -3"},
+    {"id":"Q19","solution":"x = 6"}, {"id":"Q20","solution":"x = 10"},
+    {"id":"Q21","solution":"x = 13"}, {"id":"Q22","solution":"x = 0.25"},
+    {"id":"Q23","solution":"x = 4"}, {"id":"Q24","solution":"x = -2"},
+    {"id":"Q25","solution":"x = 2"}, {"id":"Q26","solution":"x = 4"},
+    {"id":"Q27","solution":"x = 7"}, {"id":"Q28","solution":"x = -1"},
+    {"id":"Q29","solution":"x = 2"}, {"id":"Q30","solution":"x = 4"},
+    {"id":"Q31","solution":"x = 2"}, {"id":"Q32","solution":"x = 5"},
+    {"id":"Q33","solution":"x = -1"}, {"id":"Q34","solution":"x = 2"},
+    {"id":"Q35","solution":"y = -3"}, {"id":"Q36","solution":"No solution"},
+    {"id":"Q37","solution":"All real numbers"}, {"id":"Q38","solution":"4"},
+    {"id":"Q39","solution":"x = -7 or 7"}, {"id":"Q40","solution":"x = 3"},
+    {"id":"Q41","solution":"50"}, {"id":"Q42","solution":"3"},
+    {"id":"Q43","solution":"7"}, {"id":"Q44","solution":"x = 3, y = 2"},
+    {"id":"Q45","solution":"No"}, {"id":"Q46","solution":"y = 3*x + 1"},
+    {"id":"Q47","solution":"y = 3*x + 4"}, {"id":"Q48","solution":"Increasing"},
+    {"id":"Q49","solution":"200"}, {"id":"Q50","solution":"5"}
+  ]
+}
