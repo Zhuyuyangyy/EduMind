@@ -37,6 +37,7 @@ export function createReviewServer({ store, directory = 'output/verilesson/revie
     }
     try {
       const pathname = request.url.split('?')[0]
+      if (request.method === 'GET' && pathname === '/health') return send(200, { ok: true, service: 'VeriLesson', release: 'RC1-candidate', sampleMode: true, externalModelEnabled: false, persistence: 'single-process-local-files' })
       if (['POST', 'DELETE'].includes(request.method) && request.headers.origin && new URL(request.headers.origin).host !== request.headers.host) throw new ReviewError('Cross-origin writes are not allowed', 403)
       if (request.method === 'GET' && ['/', '/sample'].includes(pathname)) {
         const cookie = (request.headers.cookie || '').split(';').filter(part => part.trim().startsWith('verilesson-public=')).join(';')
@@ -93,5 +94,5 @@ export function createReviewServer({ store, directory = 'output/verilesson/revie
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
   const port = Number(process.env.VERILESSON_PORT || 4318)
   const server = createReviewServer({ directory: process.env.VERILESSON_REVIEW_DIR || 'output/verilesson/reviews' })
-  server.listen(port, '0.0.0.0', () => console.log(`VeriLesson Sample Mode teacher review listening on port ${port}`))
+  server.listen(port, '0.0.0.0', () => console.log(`VeriLesson Sample Mode teacher review listening on port ${server.address().port}`))
 }

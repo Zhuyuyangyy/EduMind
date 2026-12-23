@@ -36,6 +36,17 @@ HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
   CMD wget -qO- http://127.0.0.1:8788/api/health > /dev/null || exit 1
 CMD ["node", "server/index.js"]
 
+FROM api AS lesson-review
+USER root
+RUN mkdir -p /app/output/verilesson/reviews && chown -R edumind:edumind /app/output
+ENV VERILESSON_PORT=4318
+ENV VERILESSON_REVIEW_DIR=/app/output/verilesson/reviews
+USER edumind
+EXPOSE 4318
+HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
+  CMD wget -qO- http://127.0.0.1:4318/health > /dev/null || exit 1
+CMD ["node", "server/lesson-copilot/review-server.mjs"]
+
 FROM nginx:1.28.1-alpine AS web
 COPY deploy/nginx/default.conf /etc/nginx/conf.d/default.conf
 COPY --from=web-build /app/dist /usr/share/nginx/html

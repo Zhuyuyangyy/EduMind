@@ -1,0 +1,29 @@
+services:
+  lesson-review:
+    build:
+      context: ..
+      dockerfile: Dockerfile
+      target: lesson-review
+    ports:
+      - "127.0.0.1:4318:4318"
+    environment:
+      VERILESSON_PORT: 4318
+      VERILESSON_REVIEW_DIR: /app/output/verilesson/reviews
+      VERILESSON_PUBLIC_BUDGET: ${VERILESSON_PUBLIC_BUDGET:-20}
+      VERILESSON_REVIEWER_BUDGET: ${VERILESSON_REVIEWER_BUDGET:-80}
+      VERILESSON_GLOBAL_BUDGET: ${VERILESSON_GLOBAL_BUDGET:-100}
+      VERILESSON_RATE_LIMIT: ${VERILESSON_RATE_LIMIT:-120}
+      VERILESSON_GLOBAL_RATE_LIMIT: ${VERILESSON_GLOBAL_RATE_LIMIT:-600}
+      VERILESSON_RATE_WINDOW_MS: ${VERILESSON_RATE_WINDOW_MS:-60000}
+    volumes:
+      - lesson_review_data:/app/output
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+volumes:
+  lesson_review_data:
