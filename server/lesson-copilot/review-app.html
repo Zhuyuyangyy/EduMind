@@ -37,6 +37,7 @@ function render() {
     const card = el('article', undefined, 'card ' + (item.status === 'failed' ? 'failed' : item.eligible ? 'approved' : 'pending')); card.dataset.key = item.key || '';
     card.append(el('h2', `${item.itemId} · ${item.itemType} · ${item.group || ''}`));
     card.append(el('span',item.status,'badge'),el('span',item.reviewStatus,'badge'),el('span',item.eligible ? t('Included in PPTX','可进入 PPTX') : t('Excluded from PPTX','不进入 PPTX'),'badge'));
+    if (item.controlledTestCase) card.append(el('span', t('Controlled Test Case — injected, not natural','Controlled Test Case — 受控注入，非自然错误'), 'badge'));
     const details = el('div', undefined, 'details');
     const answer = el('div'); answer.append(el('strong', t('Generated answer / content','生成答案与内容')),el('pre',item.text || ''),el('pre',String(item.generatedAnswer ?? '—')),el('pre',item.workedSolution || ''));
     const solver = el('div'); solver.append(el('strong',t('Deterministic result','确定性结果')),el('pre',String(item.solverResult?.expectedAnswer ?? item.solverResult?.solution ?? '—')),el('pre',item.solverResult?.equation || ''),el('p',item.reason || '','muted'));
@@ -66,7 +67,7 @@ function render() {
 $('language').onchange = () => { translate(); $('chapter').value = t('Linear equations','一元一次方程'); if(lesson) render(); };
 async function generate(controlledTestCase = false) {
   $('generate-button').disabled = true; $('controlled-button').disabled = true;
-  try { lesson = await api('/api/lessons',{ input: { language: $('language').value, curriculumPack: $('pack').value, chapter: $('chapter').value }, controlledTestCase, sampleMode: location.pathname === '/sample' }); render(); message(controlledTestCase ? t('Controlled Test Case: deliberately injected x = 999; solver returns 4. Not a natural error. Export forbidden.','Controlled Test Case：故意注入 x = 999，求解器返回 4。不是自然错误，禁止导出。') : t('Generated offline. Review each item before export.','已离线生成，请逐项审批后导出。')); }
+  try { lesson = await api('/api/lessons',{ input: { language: $('language').value, curriculumPack: $('pack').value, chapter: $('chapter').value }, controlledTestCase, sampleMode: location.pathname === '/sample' }); render(); await accessStatus(); message(controlledTestCase ? t('Controlled Test Case: deliberately injected x = 999; solver returns 4. Not a natural error. Export forbidden.','Controlled Test Case：故意注入 x = 999，求解器返回 4。不是自然错误，禁止导出。') : t('Generated offline. Review each item before export.','已离线生成，请逐项审批后导出。')); }
   catch(error){ message(error.message,true); } finally { $('generate-button').disabled = false; $('controlled-button').disabled = false; }
 }
 $('generate').onsubmit = event => { event.preventDefault(); generate(); };

@@ -1,0 +1,168 @@
+{
+  "schemaVersion": "verilesson-rc1-verification/v1",
+  "date": "2026-12-23",
+  "release": "RC1-candidate",
+  "repository": "zhuyuyangyy/edumind",
+  "sourceBranch": "qoder/general-session-ch4nyo",
+  "sourceCommit": "31e3d68f9d74d3cae572b53ae372072d2b816137",
+  "outcomeBranch": "qoder/general-session-uynh82",
+  "verificationRecordedBeforeT11Commit": true,
+  "publication": {
+    "claimedByThisFile": false,
+    "note": "Final commit and verified remote SHA are in the delivered evidence publication.json and final message. No release, merge, tag or deployment is claimed."
+  },
+  "environment": {
+    "node": "v22.23.2",
+    "platform": "linux",
+    "architecture": "x64",
+    "browser": "Google Chrome for Testing 152.0.7977.82",
+    "browserViewport": { "width": 390, "height": 844 },
+    "libreoffice": "7.3.7.2 30(Build:2)",
+    "dockerAvailable": false,
+    "realModelUsed": false,
+    "newEduMindDependencies": false,
+    "studentDataUsed": false
+  },
+  "checkpointCommand": "node --test server/lesson-copilot/*.test.mjs",
+  "checkpointCountScope": "Entire module regression gate, not new test count per feature; browser disabled at T6-T10",
+  "tasks": [
+    {
+      "id": "T6",
+      "commit": "682928b",
+      "status": "implemented-and-regression-tested",
+      "tests": { "total": 88, "passed": 86, "failed": 0, "skipped": 2 },
+      "evidence": ["t6-module.log", "server/lesson-copilot/curriculum.test.mjs", "server/lesson-copilot/curriculum/ccss-g7-g8-algebra.json"],
+      "remaining": ["Supplied source-text verification only; no independent re-fetch", "Source licence/attribution and teaching alignment pending", "Supplied 8.F.B.5 trailing Geometry 8.G preserved for source review"]
+    },
+    {
+      "id": "T7",
+      "commit": "3463666",
+      "status": "implemented-and-regression-tested",
+      "tests": { "total": 90, "passed": 88, "failed": 0, "skipped": 2 },
+      "evidence": ["t7-module.log", "server/lesson-copilot/controlled.test.mjs", "controlled-en.png", "controlled-zh.png"],
+      "remaining": ["Controlled injection is not a natural model error or accuracy measurement"]
+    },
+    {
+      "id": "T8",
+      "commit": "a85e66c",
+      "status": "implemented-and-regression-tested",
+      "tests": { "total": 96, "passed": 94, "failed": 0, "skipped": 2 },
+      "evidence": ["t8-module.log", "server/lesson-copilot/access-usage.test.mjs", "sample-budget-en.png", "sample-budget-zh.png"],
+      "remaining": ["Single-process local-file persistence; no multi-worker support", "Budgets count request admissions, not money, tokens or provider quotas", "Public HTTPS/reverse-proxy and account administration require separate review"]
+    },
+    {
+      "id": "T9",
+      "commit": "29d5c2d",
+      "status": "deployment-preparation-and-node-cold-start-tested",
+      "tests": { "total": 97, "passed": 95, "failed": 0, "skipped": 2 },
+      "evidence": ["t9-module.log", "t9-baseline-build.log", "t9-build.log", "server/lesson-copilot/deployment.test.mjs", "deploy/lesson-review.compose.yml", "Dockerfile"],
+      "remaining": ["Docker image build and container startup not verified because Docker unavailable", "No public deployment or actual phone gateway verification"]
+    },
+    {
+      "id": "T10",
+      "commit": "da048a0",
+      "status": "synthetic-fixture-benchmark-implemented-and-tested",
+      "tests": { "total": 100, "passed": 98, "failed": 0, "skipped": 2 },
+      "evidence": ["t10-module.log", "server/lesson-copilot/benchmark.test.mjs", "experiments/lesson-benchmark-v0.1.results.json"],
+      "remaining": ["15 correct but unsupported answers blocked", "Independent reference encoding has not received external peer review", "No real-model comparison, natural error rate or provider cost data"]
+    },
+    {
+      "id": "T11",
+      "status": "rc1-candidate-verification-completed-with-explicit-pending-gates",
+      "commitNote": "This report is part of T11; exact final commit is recorded after commit in evidence publication.json",
+      "tests": { "total": 102, "passed": 102, "failed": 0, "skipped": 0 },
+      "evidence": ["module-final.log", "repository-final.log", "build-final.log", "server/lesson-copilot/release.test.mjs", "server/lesson-copilot/RC1.md", "server/lesson-copilot/PPTX-COMPATIBILITY.md", "compatibility-en.pdf", "compatibility-zh.pdf"],
+      "remaining": ["PowerPoint/WPS open-edit-save, full-page typography and final printing not verified", "LibreOffice conversion and partial visual smoke only, not interactive resave", "Actual phone and Preview gateway not verified", "No formal release or deployment"]
+    }
+  ],
+  "finalGates": [
+    {
+      "name": "module-with-bilingual-browser",
+      "command": "VERILESSON_BROWSER=/usr/bin/chromium VERILESSON_EVIDENCE_DIR=/data/edumind-rc1-evidence LLM_API_KEY= LLM_API_URL= node --test server/lesson-copilot/*.test.mjs",
+      "exitCode": 0,
+      "total": 102,
+      "passed": 102,
+      "failed": 0,
+      "skipped": 0,
+      "durationMs": 5290.718473,
+      "log": "module-final.log"
+    },
+    {
+      "name": "repository-with-bilingual-browser",
+      "command": "VERILESSON_BROWSER=/usr/bin/chromium VERILESSON_EVIDENCE_DIR=/data/edumind-rc1-evidence LLM_API_KEY= LLM_API_URL= npm test",
+      "exitCode": 0,
+      "total": 120,
+      "passed": 120,
+      "failed": 0,
+      "skipped": 0,
+      "durationMs": 6908.614612,
+      "log": "repository-final.log"
+    },
+    {
+      "name": "root-build",
+      "command": "npm run build",
+      "exitCode": 0,
+      "log": "build-final.log",
+      "remainingWarnings": ["Stale Browserslist data", "Large output chunk"]
+    }
+  ],
+  "browserChecks": {
+    "languages": ["en", "zh"],
+    "controlledLabelVisible": true,
+    "wrongAnswerRedCard": true,
+    "independentSolverResult": "x = 4",
+    "injectedAnswer": "x = 999",
+    "approvalAndExportDisabled": true,
+    "controlledReloadPersistence": true,
+    "publicBudgetFallback": true,
+    "perGrantBudgetFallback": true,
+    "crossPoolLessonIsolation": true,
+    "immediateReviewerRevocation": true,
+    "reviewUiExternalRequestsObserved": 0,
+    "reviewUiJavaScriptErrorsObserved": 0,
+    "scope": "Sandbox headless Chromium, not actual user phone"
+  },
+  "standaloneService": {
+    "listeningAddressObserved": "0.0.0.0:4318",
+    "sandboxLocalHealthAndSampleChecked": true,
+    "health": { "ok": true, "service": "VeriLesson", "release": "RC1-candidate", "sampleMode": true, "externalModelEnabled": false, "persistence": "single-process-local-files" },
+    "phoneOrPreviewGatewayVerified": false
+  },
+  "pptxCompatibility": {
+    "nativeTablesInStressDecks": { "en": 8, "zh": 6 },
+    "libreofficePdfConversion": "passed-smoke-only",
+    "slideAndPdfPageCounts": { "en": 24, "zh": 20 },
+    "retainedTableRowSplitParts": { "en": 4, "zh": 3 },
+    "visuallyInspectedPdfPages": { "en": [1, 16], "zh": [1, 14] },
+    "partialVisualSmoke": "readable-no-obvious-overflow-on-inspected-pages",
+    "approvalEvidence": "Automated harness; not human teacher approval",
+    "retainedWarning": "failed to launch javaldx - java may not function correctly",
+    "powerpointVerified": false,
+    "wpsVerified": false,
+    "interactiveResaveVerified": false,
+    "allPageTypographyOrPrintingVerified": false
+  },
+  "benchmark": {
+    "source": "experiments/lesson-benchmark-v0.1.results.json",
+    "mode": "fixed synthetic offline fixtures; not a real model comparison",
+    "questionCount": 50,
+    "gradeCounts": { "7": 25, "8": 25 },
+    "rawFixture": { "count": 50, "rawErrors": 0, "intercepted": 15, "errorInterceptions": 0, "falseBlocks": 15, "answerUnverified": 15, "curriculumUnverified": 1, "exported": 35, "incorrectExports": 0 },
+    "controlled": { "count": 10, "rawErrors": 10, "intercepted": 10, "errorInterceptions": 10, "falseBlocks": 0, "answerUnverified": 0, "curriculumUnverified": 0, "exported": 0, "incorrectExports": 0 },
+    "naturalModelErrors": { "evaluated": false, "count": null, "reason": "No real model used" },
+    "recordedDurationMs": { "total": 109.650251, "export": 88.21310899999999, "checks": 3.2765319999999747 },
+    "humanApprovalEvidence": false,
+    "externalReferencePeerReview": false
+  },
+  "sourceEvidence": {
+    "ccssClauseCount": 17,
+    "ccssMatchesSuppliedJsonBytes": true,
+    "ccssSha256": "cfafa962088a3774207a5be6bfa7c869286a126d2dcab87233d146f685c30f5a",
+    "benchmarkCorpusSha256": "337c44928b2e7464fdda67c8935e088cd5a7945aa1793cf2d176652031f0584e",
+    "benchmarkRawSha256": "fd3f5211083d34aa77af8b6cc1071ecd7c7dd3c7b0e6cd2ac54187124df492af"
+  },
+  "testSideEffects": {
+    "trackedTestGeneratedFilesRestoredFromImmediatePretestSnapshots": ["server/evidence-data/traces.json", "server/store.json"],
+    "runtimeCredentialsOrSessionStateIncluded": false
+  }
+}
