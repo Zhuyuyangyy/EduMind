@@ -46,7 +46,12 @@ async function withServer(run, options) {
     server.listen(0, '127.0.0.1')
     await once(server, 'listening')
     const base = `http://127.0.0.1:${server.address().port}`
-    const request = async (path, body) => fetch(base + path, body === undefined ? {} : { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+    let cookie = ''
+    const request = async (path, body) => {
+      const response = await fetch(base + path, { method: body === undefined ? 'GET' : 'POST', headers: { Cookie: cookie, ...(body === undefined ? {} : { 'Content-Type': 'application/json' }) }, ...(body === undefined ? {} : { body: JSON.stringify(body) }) })
+      if (response.headers.get('set-cookie')) cookie = response.headers.get('set-cookie').split(';')[0]
+      return response
+    }
     try { await run(request, store, base) } finally { await new Promise(resolve => { server.close(resolve); server.closeAllConnections() }) }
   }, options)
 }

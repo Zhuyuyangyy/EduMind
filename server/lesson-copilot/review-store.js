@@ -8,6 +8,7 @@ import { mergeAnswerReports } from './answer-validation.js'
 import { lessonItems, reviewLessonItem, verificationReport } from './review.js'
 import { getClauses } from './curriculum/index.js'
 import { sanitizeCurriculumIds } from './checks.js'
+import { offlineMode } from './generation.js'
 
 export function checkLessonSources(sources) {
   const reports = [sources.design ? validateDesignAnswers(sources.design) : null, sources.homework ? validateHomeworkAnswers(sources.homework) : null, sources.diagnostics ? validateDiagnosticAnswers(sources.diagnostics) : null]
@@ -42,7 +43,7 @@ export class TeacherReviewStore {
     return { ...lesson, validationReport, verificationReport: report, input: lesson.sources.design.input, mode: lesson.sources.design.mode, degradationReason: lesson.sources.design.degradationReason }
   }
   get(id) { return this.snapshot(this.load(id)) }
-  async create(rawInput = {}, { controlledTestCase = false } = {}) {
+  async create(rawInput = {}, { controlledTestCase = false, owner, admission } = {}) {
     if (!rawInput || typeof rawInput !== 'object' || Array.isArray(rawInput)) throw new ReviewError('Input must be an object')
     if (rawInput.language !== undefined && !['en', 'zh'].includes(rawInput.language)) throw new ReviewError('Language must be en or zh')
     let input
@@ -57,7 +58,8 @@ export class TeacherReviewStore {
       delete target.check
       sources.design.controlledTestCase = { label: 'Controlled Test Case', errorOrigin: 'controlled-injection', notNatural: true, targetId: target.id, original, injectedAnswer: 'x = 999' }
     }
-    const lesson = { id: randomUUID(), version: 1, sources, history: [] }
+    if (admission) for (const source of Object.values(sources)) Object.assign(source, offlineMode(admission.reasonCode), { sampleMode: true })
+    const lesson = { id: randomUUID(), version: 1, sources, history: [], ...(owner ? { owner } : {}), ...(admission ? { admission, sampleMode: true } : {}) }
     this.save(lesson)
     return this.snapshot(lesson)
   }

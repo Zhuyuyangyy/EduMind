@@ -10,6 +10,12 @@ export const OFFLINE_REASONS = {
   'forced-offline': 'Offline mode explicitly requested',
   'offline-template': 'Using the deterministic offline template',
   'template-only': 'Diagnostics use the deterministic offline question bank',
+  'sample-only': 'Sample Mode: this service uses offline templates only; no live model',
+  'explicit-sample': 'Sample Mode explicitly requested; no live model',
+  'global-budget': 'Sample Mode: global hard request budget exhausted; no live model',
+  'public-budget': 'Sample Mode: public request pool exhausted; no live model',
+  'reviewer-budget': 'Sample Mode: reviewer request pool exhausted; no live model',
+  'reviewer-access-budget': 'Sample Mode: reviewer access request budget exhausted; no live model',
 }
 
 export function offlineMode(code = 'offline-template') {
@@ -17,7 +23,7 @@ export function offlineMode(code = 'offline-template') {
 }
 
 export function modeLabel(result) {
-  return result.mode === 'live' ? 'Live model mode' : `Offline template mode — ${result.degradationReason?.message || OFFLINE_REASONS['offline-template']}`
+  return result.mode === 'live' ? 'Live model mode' : `Sample Mode — Offline template mode — ${result.degradationReason?.message || OFFLINE_REASONS['offline-template']}`
 }
 
 async function generateJson(prompt, signal) {

@@ -16,7 +16,12 @@ for (const language of ['en', 'zh']) test(`T7: ${language} controlled injection 
   server.listen(0, '127.0.0.1')
   await once(server, 'listening')
   const base = `http://127.0.0.1:${server.address().port}`
-  const post = (path, body) => fetch(base + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+  let cookie = ''
+  const post = async (path, body) => {
+    const response = await fetch(base + path, { method: 'POST', headers: { 'Content-Type': 'application/json', Cookie: cookie }, body: JSON.stringify(body) })
+    if (response.headers.get('set-cookie')) cookie = response.headers.get('set-cookie').split(';')[0]
+    return response
+  }
   try {
     const response = await post('/api/lessons', { input: { language, curriculumPack: 'us-common-core' }, controlledTestCase: true })
     assert.equal(response.status, 201)
