@@ -1,3 +1,45 @@
+# VeriLesson · RC1 candidate
+
+**From AI-generated to teacher-approved.** An English/中文 Grade 7–8 mathematics review prototype inside EduMind. This candidate runs **Sample Mode only**: deterministic offline templates and synthetic demo data, not a live external model or real student records. No model API key, database, account or EduMind login is needed for the judge workflow.
+
+## Judge Quickstart — Dubai championship
+
+The three-minute review path below assumes Node.js **22+** and the locked dependencies are installed. Initial `npm ci` needs package-registry access and is not covered by a timing guarantee. These are local prototype instructions, not a claim of a deployed competition entry.
+
+**1. Start VeriLesson**, from the repository root:
+
+```bash
+npm ci
+npm run lesson:review
+```
+
+Keep that terminal running. Open **http://localhost:4318/** on the same computer and click **Sample Mode — Load demo lesson** once. It loads a fresh English Common Core **Linear equations** lesson with every item pending review. Alternatively, **http://localhost:4318/sample** auto-loads the same sample for a new session; reopening it preserves your current saved review. Switch to 中文 before clicking Sample Mode for a Chinese demo. Do **not** copy the root `.env.example`, enter a model key, or launch `npm run dev` for this path.
+
+**2. Review and export.** Find card **E1**, inspect its displayed answer, deterministic result and curriculum evidence, then click **Approve**. **Export approved PPTX** now downloads an editable deck containing approved + passed content, excluding unreviewed items. **Read-only report** and **Report JSON** show what was blocked. Reload the page to confirm your saved approval persists. An automated answer check is not teacher approval; source-text evidence is not comprehensive teaching alignment.
+
+**3. See a deliberate interception.** Click **Controlled Test Case**. Card **E2** displays injected `x = 999` in red while the independent solver returns `x = 4`. This is a controlled injection, **not a natural model error**; approval and export of the entire controlled lesson are forbidden. Click **Sample Mode — Load demo lesson** to return to a fresh ordinary sample, then review again. No sample is auto-approved.
+
+**If blocked:** keep using the same browser/session to access its lessons; other sessions cannot read them. A 429 means wait for `Retry-After`, not bypass the limit: Sample Mode still obeys API rate limits. If port 4318 is occupied, stop your own conflicting service or set `VERILESSON_PORT` before starting. Data persists under ignored `output/verilesson/reviews`; do not delete it to reset budgets. The service binds all interfaces, so restrict it to trusted local access until the public-deployment gates are met.
+
+### Verification and deployment
+
+```bash
+npm test
+npm run build
+```
+
+To include browser tests, use an installed Chromium executable; the Linux validation command is:
+
+```bash
+VERILESSON_BROWSER=/usr/bin/chromium LLM_API_KEY= LLM_API_URL= npm test
+```
+
+Without `VERILESSON_BROWSER`, browser cases are explicitly skipped; do not report skips as passes. The root build checks the shared EduMind frontend; VeriLesson itself serves its review HTML directly and needs no frontend build to start.
+
+See the [VeriLesson service contract](server/lesson-copilot/README.md), [deployment checklist and unverified gates](deploy/VERILESSON-CHECKLIST.md), [historical RC1 evidence](server/lesson-copilot/RC1.md) and [PPTX compatibility boundaries](server/lesson-copilot/PPTX-COMPATIBILITY.md). No public entry URL, HTTPS deployment, live-model benchmark or educational-effect claim is asserted here.
+
+---
+
 # EduMind · 智学星枢
 
 > 一个把学习画像、路径规划、检索辅助、智能辅导和效果反馈连接起来的个性化学习系统。  
