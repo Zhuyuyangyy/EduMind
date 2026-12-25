@@ -183,6 +183,8 @@ const TABLE_COLS = [
 ]
 const TABLE_FONT = 10.5
 const TABLE_CELL_PAD = 0.06
+// LibreOffice CJK fallback uses taller line boxes than the text-block estimate.
+const TABLE_LINE_FACTOR = 1.65
 
 function mappingRowsForTable(mapping) {
   return (mapping?.rows || []).map(r => ({
@@ -195,12 +197,12 @@ function mappingRowsForTable(mapping) {
 
 function estimateRowHeight(row, fontSize = TABLE_FONT) {
   const lines = Math.max(...TABLE_COLS.map(c => estimateLines(row[c.key], fontSize, c.w - 2 * TABLE_CELL_PAD + 2 * BODY_INSET)))
-  return (lines * fontSize * FONT_LINE_FACTOR) / 72 + 2 * TABLE_CELL_PAD + 0.04
+  return (lines * fontSize * TABLE_LINE_FACTOR) / 72 + 2 * TABLE_CELL_PAD + 0.04
 }
 
 export function paginateTableRows(rows, bodyHeight = BODY_BOX.h - 0.1, warnings = []) {
   const header = estimateRowHeight(Object.fromEntries(TABLE_COLS.map(c => [c.key, c.label])))
-  const maxLines = Math.floor((bodyHeight - header - 2 * TABLE_CELL_PAD - 0.04) * 72 / (TABLE_FONT * FONT_LINE_FACTOR))
+  const maxLines = Math.floor((bodyHeight - header - 2 * TABLE_CELL_PAD - 0.04) * 72 / (TABLE_FONT * TABLE_LINE_FACTOR))
   if (maxLines < 1) throw new RangeError('Table body cannot fit a header and one text line')
   const pages = []
   let current = []

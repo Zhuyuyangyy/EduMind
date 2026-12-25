@@ -1,0 +1,61 @@
+{
+  "schemaVersion": "rc1-pptx-checks/v1",
+  "checks": [
+    {
+      "language": "en",
+      "status": "Pass — executed ZIP/XML/LibreOffice PDF checks",
+      "bytes": 198913,
+      "xmlPartsParsed": 220,
+      "unresolvedInternalRelationships": [],
+      "slides": 51,
+      "pdfPages": 51,
+      "nativeMappingTables": 23,
+      "nativeRowsWithContinuations": 85,
+      "repeatedHeaders": "Pass",
+      "allMappingCellsLosslessInPptx": "Pass",
+      "pdfAll40RowMarkersAndLongEnd": "Pass",
+      "pdfWordsOutsidePage": [],
+      "limitedMappingCellBottomPt": 444.6848,
+      "tableMaxHeightEMU": 4913185,
+      "splitWarnings": [
+        {
+          "code": "table-row-split",
+          "rowIndex": 0,
+          "parts": 11,
+          "message": "Table row 1 split into 11 continuation rows; all cell text preserved"
+        }
+      ],
+      "visualScope": "Only selected pages visually inspected; not all-page typography certification",
+      "powerPointActualDevice": "Pending",
+      "wpsActualDevice": "Pending"
+    },
+    {
+      "language": "zh",
+      "status": "Pass — executed ZIP/XML/LibreOffice PDF checks",
+      "bytes": 168339,
+      "xmlPartsParsed": 180,
+      "unresolvedInternalRelationships": [],
+      "slides": 41,
+      "pdfPages": 41,
+      "nativeMappingTables": 16,
+      "nativeRowsWithContinuations": 81,
+      "repeatedHeaders": "Pass",
+      "allMappingCellsLosslessInPptx": "Pass",
+      "pdfAll40RowMarkersAndLongEnd": "Pass",
+      "pdfWordsOutsidePage": [],
+      "limitedMappingCellBottomPt": 461.0688,
+      "tableMaxHeightEMU": 4913185,
+      "splitWarnings": [
+        {
+          "code": "table-row-split",
+          "rowIndex": 0,
+          "parts": 7,
+          "message": "Table row 1 split into 7 continuation rows; all cell text preserved"
+        }
+      ],
+      "visualScope": "Only selected pages visually inspected; not all-page typography certification",
+      "powerPointActualDevice": "Pending",
+      "wpsActualDevice": "Pending"
+    }
+  ]
+}

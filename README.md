@@ -1,8 +1,8 @@
 # VeriLesson · RC1 candidate
 
-**From AI-generated to teacher-approved.** An English/中文 Grade 7–8 mathematics review prototype inside EduMind. This candidate runs **Sample Mode only**: deterministic offline templates and synthetic demo data, not a live external model or real student records. No model API key, database, account or EduMind login is needed for the judge workflow.
+**From AI-generated to teacher-approved.** An English/中文 Grade 7–8 mathematics review prototype inside EduMind. The judge service runs **Sample Mode only**: deterministic offline templates and synthetic demo data, not a live external model or real student records. No model API key, database, account or EduMind login is needed for the judge workflow. The existing optional model generators can be checked separately with the local evidence harness below; this does not enable a public live-model feature.
 
-## Judge Quickstart — Dubai championship
+## Judge Quickstart — RC1 evidence review
 
 The three-minute review path below assumes Node.js **22+** and the locked dependencies are installed. Initial `npm ci` needs package-registry access and is not covered by a timing guarantee. These are local prototype instructions, not a claim of a deployed competition entry.
 
@@ -37,6 +37,36 @@ VERILESSON_BROWSER=/usr/bin/chromium LLM_API_KEY= LLM_API_URL= npm test
 Without `VERILESSON_BROWSER`, browser cases are explicitly skipped; do not report skips as passes. The root build checks the shared EduMind frontend; VeriLesson itself serves its review HTML directly and needs no frontend build to start.
 
 See the [VeriLesson service contract](server/lesson-copilot/README.md), [deployment checklist and unverified gates](deploy/VERILESSON-CHECKLIST.md), [historical RC1 evidence](server/lesson-copilot/RC1.md) and [PPTX compatibility boundaries](server/lesson-copilot/PPTX-COMPATIBILITY.md). No public entry URL, HTTPS deployment, live-model benchmark or educational-effect claim is asserted here.
+
+### Judge operator: health and isolated Docker target
+
+`npm run lesson:health` checks the running local service, without printing a key or calling a provider. `/health` must return `ok:true`, `service:VeriLesson`, `sampleMode:true`, `externalModelEnabled:false`. Opening `/sample` in a fresh browser needs **zero clicks** to load; **Approve E1 → Export approved PPTX** needs two clicks. No registration. The page serves HTML immediately while sample data loads; cold-start browser verification is local, not a deployed-host claim.
+
+```bash
+docker compose -f deploy/lesson-review.compose.yml up --build -d
+docker compose -f deploy/lesson-review.compose.yml ps
+npm run lesson:health
+```
+
+The existing `Dockerfile` target `lesson-review` runs non-root, with a health check and persistent storage; Compose publishes loopback only. **Docker build/container execution: Pending (Docker unavailable in the evidence sandbox).** Do not use the root EduMind Compose file. No new account, payment, external submission or public deployment was performed.
+
+### Mason: local real-model evidence attempt (20-minute target, not a measured guarantee)
+
+Prerequisites: Node 22+, registry access for `npm ci`, an **existing authorized** compatible model endpoint/key/model, and optionally an installed Chromium executable. No account creation, card or payment is part of these steps. Missing prerequisites remain Pending; do not substitute a mock provider or spend time registering. Keep all generated files local until privacy-reviewed.
+
+1. Run `npm ci`, then copy `server/lesson-copilot/.env.example` to `server/lesson-copilot/.env.local` (Git-ignored). Fill **only locally** `LLM_API_URL` (full chat-completions endpoint), `LLM_API_KEY`, `LLM_MODEL`; optionally set `VERILESSON_BROWSER` to installed Chromium. The template has empty placeholders, not a working endpoint/key. Do not photograph the editor or terminal containing credentials.
+2. Run `npm run lesson:e2e -- --check`. Exit **0** means configuration only, not provider health. Exit **2** means missing/placeholder/unsafe configuration. Run **`npm run lesson:e2e`** for one attempt per existing design/homework generator, with a 30-second timeout per call and no retries. It writes `output/verilesson/e2e/summary.json`, generated/approved reports and an automated-harness PPTX. **Exit 2 means live acceptance not achieved**, even when Sample Mode export succeeded; read component modes and explicit fallback reasons. Diagnostics always remain offline. No fake live result, no 50-question natural benchmark and no human teacher approval is implied.
+3. Open the generated `01-generated.html` locally. Independently run `npm run lesson:review`, then `npm run lesson:health` in another terminal. Use the no-key judge workflow above for **manual** review, controlled interception, correct/incorrect Edit → recheck, Reject and export. The live harness is **generator → persisted review store → independent checks → harness approval → PPTX**, not a live HTTP judge service or proof of human review. `--sample` explicitly skips provider calls. To run real generators, do not leave shell `LLM_API_KEY`/`LLM_API_URL` blank: Node gives existing shell variables priority over `.env.local`.
+
+Capture these **three screenshots**, without secrets or student data:
+
+| Screenshot | Capture | Acceptance criterion |
+| --- | --- | --- |
+| 1 — provenance/mode | Top of `01-generated.html`, component modes and initial eligibility | Design + homework show `Live model mode` only after a real call; diagnostics remain Sample. If either fell back, retain its reason and label **real-model acceptance Pending**, never relabel the image. Initial eligible count is zero. |
+| 2 — controlled interception | In judge UI click Controlled Test Case; show E2 and disabled approval/export (a second crop can supplement the same evidence item) | Explicit **injected, not natural** label; displayed `x = 999`, independent `x = 4`, failed/red, approval and whole controlled export blocked. |
+| 3 — manual approved-only export | Click **Sample Mode — Load demo lesson** to replace the controlled lesson, then Approve E1, export and open downloaded PPTX next to report | Manual review has one eligible item; native E1 content present; E2/unreviewed/rejected content absent. Record editor/version and repair warnings. Harness `03-harness-approved.html` is available as regression evidence but **cannot replace this manual screenshot**. |
+
+**Current evidence (2026-12-25): real model Not run; no model configuration.** Sample harness and local browser tests ran. Natural 50-question benchmark remains **Planned**; offline fixture and controlled-injection results are reported separately in [the evidence report](experiments/rc1-evidence/REPORT.md). Read [PROVENANCE.md](PROVENANCE.md) for December-module history, concurrent Hong Kong participation intent, Best Youth eligibility Pending and pricing hypotheses. There are no verified user, market, revenue or prize claims.
 
 ---
 

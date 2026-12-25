@@ -1,0 +1,21 @@
+{
+  "executedAt": "2026-12-25T13:09:01.269Z",
+  "environment": "Sandbox Chromium, not judge phone or public gateway",
+  "sampleAutoLoaded": true,
+  "coldLoadObservedMs": 200.54115000000002,
+  "reviewExportClickCount": 2,
+  "eligibleAfterApproval": 1,
+  "approvalProvenance": "Automated browser clicked the ordinary teacher controls, NOT human approval",
+  "controlledWholeExportDisabled": true,
+  "pageErrors": [],
+  "externalRequests": [],
+  "nativeExportExclusionsChecked": [
+    "E2",
+    "E3",
+    "E4",
+    "HW-B1",
+    "PRE-1",
+    "x = 999"
+  ],
+  "nativeExportE1Present": true
+}

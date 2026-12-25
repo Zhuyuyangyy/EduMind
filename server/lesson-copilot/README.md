@@ -1,6 +1,14 @@
 # VeriLesson
 
-**From AI-generated to teacher-approved** — independent Grade 7–8 mathematics lesson review. This RC1 candidate uses offline templates only; it neither calls an external model nor requires a model API key. Runtime uses Node standard libraries and the existing `pptxgenjs`. No EduMind dependency was added.
+**From AI-generated to teacher-approved** — independent Grade 7–8 mathematics lesson review. The judge service uses offline templates only; it neither calls an external model nor requires a model API key. Runtime uses Node standard libraries and the existing `pptxgenjs`. No EduMind dependency was added.
+
+## Current evidence-hardening pass — 2026-12-25
+
+Baseline HEAD was actually `240c341`; working destination is `qoder/general-session-r41day`. Final full suite: **139 passed / 0 failed / 0 skipped**, actually rerun with Chromium; isolated module suite **121 / 0 / 0** is a subset, not extra tests. Build exited **0**. Earlier counts below are historical only. See [current report](../../experiments/rc1-evidence/REPORT.md) and [provenance](../../PROVENANCE.md).
+
+`npm run lesson:health` checks the local judge HTTP health without calling a provider. `npm run lesson:e2e -- --check` checks configuration only; `npm run lesson:e2e` exercises the **existing** optional design/homework generators through persisted verification, automated harness review and PPTX, not a public live feature. Copy `.env.example` to ignored `.env.local` and supply your own existing authorized provider details privately; no endpoint/key is supplied. Missing configuration explicitly forces Sample Mode. The CLI exits **2** unless both model-capable components actually return accepted live output; diagnostics stay offline. `--sample` forces no external calls. Synthetic/harness approvals never count as human teacher evidence. **Real external model in this pass: Not run.** Detailed Mason steps and three screenshot criteria are in the root README.
+
+`npm run lesson:compatibility -- <evidence-directory>` writes labelled bilingual synthetic long-table stress fixtures, preserving split warnings. Current LibreOffice conversion: **51 / 41** pages, with lossless native table/XML and limited PDF-boundary checks; PowerPoint/WPS actual-device validation remains Pending. Docker image/container startup remains Pending. Natural 50-question model comparison remains **Planned**, distinct from the actually rerun offline fixture test.
 
 ## Start and review
 
@@ -11,7 +19,7 @@ npm run lesson:review
 
 The service binds `0.0.0.0:4318`. `/` is the bilingual review UI: click **Sample Mode — Load demo lesson** once to load synthetic Common Core linear-equations data in the selected language, regardless of the current chapter/pack fields. Every item starts pending teacher review; there is no auto-approval. `/sample` auto-loads that demo in a new session and preserves an existing saved review on reload. The same button returns from a Controlled Test Case to a fresh ordinary sample. `/health` reports the RC1-candidate identity and offline/single-process boundaries. `VERILESSON_PORT` changes the port and `VERILESSON_REVIEW_DIR` changes persistence (default `output/verilesson/reviews`, ignored by Git). See `.env.example` for all request budgets and rate limits, without credentials. Node 22+ supports the documented `--env-file` invocation.
 
-See the English [Judge Quickstart](../../README.md#judge-quickstart--dubai-championship) and [deployment checklist](../../deploy/VERILESSON-CHECKLIST.md). No public origin or HTTPS deployment has been verified in this finishing pass.
+See the English [Judge Quickstart](../../README.md#judge-quickstart--rc1-evidence-review) and [deployment checklist](../../deploy/VERILESSON-CHECKLIST.md). No public origin or HTTPS deployment has been verified in this finishing pass.
 
 Select English or 中文, a Curriculum Pack and a chapter. `Linear equations` / `一元一次方程` has hand-checked templates; other chapters produce explicitly incomplete, Unverified skeletons. Standards quotations retain their supplied original language.
 

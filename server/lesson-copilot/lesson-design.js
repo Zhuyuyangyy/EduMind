@@ -151,7 +151,6 @@ export function normalizeLlmOutput(raw, input) {
     examples: Array.isArray(raw.examples) ? clone(raw.examples) : [],
     warnings: [],
   }
-  for (const ref of lessonItems({ design })) delete ref.item.review
   for (const key of ['keyPoints', 'difficulties']) {
     design[key] = design[key].map(item => (typeof item === 'string' ? { text: item, curriculumIds: [] } : item))
   }
@@ -163,7 +162,10 @@ export function normalizeLlmOutput(raw, input) {
   }
   if (droppedIds.length) design.warnings.push(input.language === 'en' ? `Removed unavailable curriculum IDs: ${[...new Set(droppedIds)].join(', ')}` : `已移除课标库中不存在的 id：${[...new Set(droppedIds)].join('、')}`)
   const { valid, errors } = validateLessonDesign(design, { knownCurriculumIds: knownIds })
-  if (valid) design.validationReport = validateDesignAnswers(design)
+  if (valid) {
+    for (const ref of lessonItems({ design })) delete ref.item.review
+    design.validationReport = validateDesignAnswers(design)
+  }
   return { design: valid ? design : null, errors, droppedIds }
 }
 

@@ -1,5 +1,19 @@
 # PPTX compatibility checklist — RC1 candidate
 
+## Evidence-hardening rerun — 2026-12-25
+
+Current, actually executed evidence is in `experiments/rc1-evidence/pptx-structure.json` and the delivered evidence archive. `npm run lesson:compatibility -- <existing-evidence-directory>` reproduces the bilingual synthetic stress decks. No images replace editable PPTX content; approvals are explicitly **automated harness**, not a teacher review.
+
+An initial LibreOffice render exposed **Chinese long-table/footer overlap** despite lossless XML. The table-only line-height factor was raised from 1.32 to 1.65; pagination now allocates fewer characters per continuation row. The regression test preserves CJK line-box safety and all characters. The archive retains `initial-zh-mapping-footer-overlap.png`, rather than hiding the initial failure.
+
+After the fix, LibreOffice **7.3.7.2** imported and converted English/Chinese stress PPTX into **51 / 41-page PDFs**, exactly matching slide plans (this pass, not historical counts). Native mapping tables are **23 / 16**; first long rows explicitly split into **11 / 7** continuations. ZIP CRC, all XML parsing, internal relationship targets, repeated headers, actual native-cell ID/content/curriculum reconstruction and all 40 PDF row markers plus LONG-END passed. All extracted PDF word boxes are inside page bounds. A limited mapping-cell/footnote check passed; it is not exhaustive all-glyph visual certification. Selected English/Chinese mapping pages and a Chinese objective page were visually inspected. LibreOffice's Java warning is retained in `libreoffice-conversion.log`; import/conversion succeeded.
+
+**Fonts:** PPTX declares `Microsoft YaHei` in text/table runs and theme; fonts are not embedded or redistributed. If absent, PowerPoint/WPS/LibreOffice substitute system fonts. This sandbox's `fc-match` default for YaHei is DejaVu Sans; observed Chinese rendering used the available fallback chain, not proof that YaHei is installed. A font match alone does not certify CJK rendering. Operators should install a legitimately licensed CJK font (for example Noto Sans CJK/Source Han Sans), check the actual editor's substitution, every continuation and mathematical glyph, edit/save/reopen and re-export PDF. Do not assume identical line metrics across editors.
+
+**Pending — 待 PowerPoint 实机核:** PowerPoint desktop and WPS open without repair warnings, native edit/save/reopen, target-system font substitution, every page's visual layout/printing and real teacher approval. LibreOffice headless conversion is an opening/import smoke test, not interactive edit/resave certification. Docker/public phone/Preview gateway remain unverified. The evidence archive includes `verify-pptx.py`, PDF text/bounding boxes, logs and corrected screenshots for reproduction.
+
+## Historical checks — 2026-12-23 (inherited, not rerun counts)
+
 Validated on 2026-12-23. This is a compatibility smoke checklist, **not** a PowerPoint/WPS certification or human teacher approval. Evidence filenames below are in the delivered RC1 evidence archive, not runtime dependencies.
 
 ## Actually checked

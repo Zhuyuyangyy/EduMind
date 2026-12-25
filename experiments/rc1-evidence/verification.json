@@ -1,0 +1,190 @@
+{
+  "schemaVersion": "rc1-hardening/v1",
+  "date": "2026-12-25",
+  "sourceBranch": "qoder/general-session-dqou4n",
+  "sourceCommit": "240c341232b9a41ab7a7097fdd826716e5f85d65",
+  "outcomeBranch": "qoder/general-session-r41day",
+  "countsProvenance": "Actually executed this session; module count is subset of repository count",
+  "repositoryTests": {
+    "tests": 139,
+    "pass": 139,
+    "fail": 0,
+    "skipped": 0,
+    "cancelled": 0,
+    "todo": 0
+  },
+  "moduleTests": {
+    "tests": 121,
+    "pass": 121,
+    "fail": 0,
+    "skipped": 0,
+    "cancelled": 0,
+    "todo": 0
+  },
+  "initialBoundaryRun": {
+    "tests": 15,
+    "pass": 14,
+    "fail": 1,
+    "skipped": 0,
+    "cancelled": 0,
+    "todo": 0
+  },
+  "firstRepositoryRun": {
+    "tests": 138,
+    "pass": 138,
+    "fail": 0,
+    "skipped": 0,
+    "cancelled": 0,
+    "todo": 0
+  },
+  "build": {
+    "status": "Passed",
+    "exitCode": 0,
+    "log": "build-final.log",
+    "warnings": "Existing Browserslist data and large chunks"
+  },
+  "realModel": {
+    "status": "Not run",
+    "keyPresent": false,
+    "endpointPresent": false,
+    "modelPresent": false,
+    "e2eExitCode": 2,
+    "evidence": "e2e/summary.json"
+  },
+  "benchmark": {
+    "natural": {
+      "status": "Planned",
+      "questionCount": null,
+      "accuracy": null,
+      "naturalErrors": null
+    },
+    "controlledRealModel": {
+      "status": "Planned",
+      "questionCount": null
+    },
+    "executedOfflineFixture": {
+      "rawFixture": {
+        "count": 50,
+        "rawErrors": 0,
+        "intercepted": 15,
+        "errorInterceptions": 0,
+        "falseBlocks": 15,
+        "answerUnverified": 15,
+        "curriculumUnverified": 1,
+        "exported": 35,
+        "incorrectExports": 0
+      },
+      "controlled": {
+        "count": 10,
+        "rawErrors": 10,
+        "intercepted": 10,
+        "errorInterceptions": 10,
+        "falseBlocks": 0,
+        "answerUnverified": 0,
+        "curriculumUnverified": 0,
+        "exported": 0,
+        "incorrectExports": 0
+      }
+    }
+  },
+  "judge": {
+    "httpHealth": "Passed locally",
+    "browser": {
+      "executedAt": "2026-12-25T13:09:01.269Z",
+      "environment": "Sandbox Chromium, not judge phone or public gateway",
+      "sampleAutoLoaded": true,
+      "coldLoadObservedMs": 200.54115000000002,
+      "reviewExportClickCount": 2,
+      "eligibleAfterApproval": 1,
+      "approvalProvenance": "Automated browser clicked the ordinary teacher controls, NOT human approval",
+      "controlledWholeExportDisabled": true,
+      "pageErrors": [],
+      "externalRequests": [],
+      "nativeExportExclusionsChecked": [
+        "E2",
+        "E3",
+        "E4",
+        "HW-B1",
+        "PRE-1",
+        "x = 999"
+      ],
+      "nativeExportE1Present": true
+    },
+    "docker": "Pending — unavailable",
+    "publicGateway": "Pending — not verified"
+  },
+  "pptx": {
+    "schemaVersion": "rc1-pptx-checks/v1",
+    "checks": [
+      {
+        "language": "en",
+        "status": "Pass — executed ZIP/XML/LibreOffice PDF checks",
+        "bytes": 198913,
+        "xmlPartsParsed": 220,
+        "unresolvedInternalRelationships": [],
+        "slides": 51,
+        "pdfPages": 51,
+        "nativeMappingTables": 23,
+        "nativeRowsWithContinuations": 85,
+        "repeatedHeaders": "Pass",
+        "allMappingCellsLosslessInPptx": "Pass",
+        "pdfAll40RowMarkersAndLongEnd": "Pass",
+        "pdfWordsOutsidePage": [],
+        "limitedMappingCellBottomPt": 444.6848,
+        "tableMaxHeightEMU": 4913185,
+        "splitWarnings": [
+          {
+            "code": "table-row-split",
+            "rowIndex": 0,
+            "parts": 11,
+            "message": "Table row 1 split into 11 continuation rows; all cell text preserved"
+          }
+        ],
+        "visualScope": "Only selected pages visually inspected; not all-page typography certification",
+        "powerPointActualDevice": "Pending",
+        "wpsActualDevice": "Pending"
+      },
+      {
+        "language": "zh",
+        "status": "Pass — executed ZIP/XML/LibreOffice PDF checks",
+        "bytes": 168339,
+        "xmlPartsParsed": 180,
+        "unresolvedInternalRelationships": [],
+        "slides": 41,
+        "pdfPages": 41,
+        "nativeMappingTables": 16,
+        "nativeRowsWithContinuations": 81,
+        "repeatedHeaders": "Pass",
+        "allMappingCellsLosslessInPptx": "Pass",
+        "pdfAll40RowMarkersAndLongEnd": "Pass",
+        "pdfWordsOutsidePage": [],
+        "limitedMappingCellBottomPt": 461.0688,
+        "tableMaxHeightEMU": 4913185,
+        "splitWarnings": [
+          {
+            "code": "table-row-split",
+            "rowIndex": 0,
+            "parts": 7,
+            "message": "Table row 1 split into 7 continuation rows; all cell text preserved"
+          }
+        ],
+        "visualScope": "Only selected pages visually inspected; not all-page typography certification",
+        "powerPointActualDevice": "Pending",
+        "wpsActualDevice": "Pending"
+      }
+    ]
+  },
+  "whitelistSha256": "cfafa962088a3774207a5be6bfa7c869286a126d2dcab87233d146f685c30f5a",
+  "pending": [
+    "Real external-model E2E",
+    "Natural/controlled real-model 50-question benchmark and reference peer review",
+    "Human teacher review and Mason manual screenshot acceptance",
+    "Docker container/volume/restart",
+    "PowerPoint/WPS actual-device edit-save and full typography/font/print",
+    "Public HTTPS/proxy/secure cookies/actual phone/Preview gateway",
+    "15 correct unsupported fixture questions",
+    "CCSS source concern, licence and teaching alignment review",
+    "Hong Kong concurrent-entry rules and Best Youth eligibility",
+    "Pricing/user/market/revenue validation"
+  ]
+}

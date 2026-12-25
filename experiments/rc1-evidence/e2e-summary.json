@@ -1,0 +1,59 @@
+{
+  "schemaVersion": "rc1-evidence-e2e/v1",
+  "executedAt": "2026-12-25T13:07:38.413Z",
+  "environment": {
+    "node": "v22.23.2",
+    "platform": "linux"
+  },
+  "inputProvenance": "Synthetic fixed lesson input, no students",
+  "readiness": {
+    "keyPresent": false,
+    "endpointPresent": false,
+    "modelPresent": false,
+    "ready": false,
+    "endpointReachability": "Not checked; configuration is not live-model evidence"
+  },
+  "realModel": {
+    "status": "Not run",
+    "reason": "Missing or placeholder model configuration; Sample Mode explicitly forced",
+    "acceptedLiveComponents": []
+  },
+  "generationModes": [
+    {
+      "source": "design",
+      "mode": "offline",
+      "degradationReason": {
+        "code": "forced-offline",
+        "message": "Offline mode explicitly requested"
+      }
+    },
+    {
+      "source": "homework",
+      "mode": "offline",
+      "degradationReason": {
+        "code": "forced-offline",
+        "message": "Offline mode explicitly requested"
+      }
+    },
+    {
+      "source": "diagnostics",
+      "mode": "offline",
+      "degradationReason": {
+        "code": "template-only",
+        "message": "Diagnostics use the deterministic offline question bank"
+      }
+    }
+  ],
+  "exportEvidence": {
+    "status": "Created by automated harness, not human-approved",
+    "bytes": 80589,
+    "slides": 18,
+    "eligibleCount": 44
+  },
+  "humanTeacherApproval": "Pending — all approvals here are automated harness actions",
+  "durationMs": 1276.114736,
+  "screenshots": {
+    "status": "Two report screenshots captured; controlled UI screenshot comes from release.test.mjs"
+  },
+  "natural50QuestionBenchmark": "Planned; this single lesson is not a natural 50-question benchmark"
+}

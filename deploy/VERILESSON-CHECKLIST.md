@@ -4,6 +4,8 @@ This is the isolated VeriLesson service, **not** the main EduMind/MySQL deployme
 
 **Current public entry: not deployed or verified in this finishing pass.** Do not present a localhost address, sandbox port or repository branch as a working public competition URL. Unchecked boxes are operator release gates, not completed work.
 
+**2026-12-25 evidence-hardening:** existing Dockerfile/Compose/non-root/health/persistence contracts were inspected and covered by a static regression test; **Docker is still unavailable, so image build/container/volume/restart gates remain Pending**. The no-key Node service was actually started on `0.0.0.0:4318`; `/health` and the `lesson:health` CLI passed. Fresh-session Sample Mode and two-click approval/export are locally browser-tested, not proof of public judge-phone access. Nested `.env`/`.env.*` are now explicitly excluded from Docker context. `lesson:e2e` is a private local evidence harness for existing model generators, never enabled by the judge service or Compose. See `../experiments/rc1-evidence/REPORT.md` for current checks and `../PROVENANCE.md` for competition/claim boundaries.
+
 ## Local/operator startup
 
 From the repository root, with Node.js 22+:
