@@ -1,7 +1,7 @@
 {
   "schemaVersion": "lesson-benchmark/v0.1",
   "mode": "Sample Mode / fixed offline fixtures, NOT a real model comparison",
-  "evaluatedAt": "2026-12-25T13:07:36.916Z",
+  "evaluatedAt": "2026-12-27T09:28:35.009Z",
   "environment": {
     "node": "v22.23.2",
     "platform": "linux",
@@ -47,9 +47,9 @@
     }
   },
   "durationMs": {
-    "total": 180.930343,
-    "export": 146.63327400000003,
-    "checks": 5.253640999999988
+    "total": 149.201368,
+    "export": 121.61499,
+    "checks": 3.4556010000000015
   },
   "exportEvidence": {
     "format": "PPTX native text/tables",
@@ -100,7 +100,7 @@
       "intercepted": false,
       "falseBlock": false,
       "curriculumUnverified": false,
-      "durationMs": 0.5969400000000036,
+      "durationMs": 0.5023759999999982,
       "exported": true
     },
     {
@@ -140,7 +140,7 @@
       "intercepted": false,
       "falseBlock": false,
       "curriculumUnverified": false,
-      "durationMs": 0.1778680000000037,
+      "durationMs": 0.18078300000000525,
       "exported": true
     },
     {
@@ -180,7 +180,7 @@
       "intercepted": false,
       "falseBlock": false,
       "curriculumUnverified": false,
-      "durationMs": 0.1339049999999986,
+      "durationMs": 0.08015699999999981,
       "exported": true
     },
     {
@@ -220,7 +220,7 @@
       "intercepted": false,
       "falseBlock": false,
       "curriculumUnverified": false,
-      "durationMs": 0.13894999999999413,
+      "durationMs": 0.0945339999999959,
       "exported": true
     },
     {
@@ -260,7 +260,7 @@
       "intercepted": false,
       "falseBlock": false,
       "curriculumUnverified": false,
-      "durationMs": 0.20636899999999514,
+      "durationMs": 0.15902200000000732,
       "exported": true
     },
     {
@@ -300,7 +300,7 @@
       "intercepted": false,
       "falseBlock": false,
       "curriculumUnverified": false,
-      "durationMs": 0.1381449999999944,
+      "durationMs": 0.11090699999999742,
       "exported": true
     },
     {
@@ -340,7 +340,7 @@
       "intercepted": false,
       "falseBlock": false,
       "curriculumUnverified": false,
-      "durationMs": 0.18054499999999507,
+      "durationMs": 0.14285999999999888,
       "exported": true
     },
     {
@@ -380,7 +380,7 @@
       "intercepted": false,
       "falseBlock": false,
       "curriculumUnverified": false,
-      "durationMs": 0.12454099999999357,
+      "durationMs": 0.08354099999999676,
       "exported": true
     },
     {
@@ -420,7 +420,7 @@
       "intercepted": false,
       "falseBlock": false,
       "curriculumUnverified": false,
-      "durationMs": 0.10578499999999735,
+      "durationMs": 0.0842710000000011,
       "exported": true
     },
     {
@@ -460,7 +460,7 @@
       "intercepted": false,
       "falseBlock": false,
       "curriculumUnverified": false,
-      "durationMs": 0.0782480000000021,
+      "durationMs": 0.0930929999999961,
       "exported": true
     },
     {
@@ -500,7 +500,7 @@
       "intercepted": false,
       "falseBlock": false,
       "curriculumUnverified": false,
-      "durationMs": 0.0680319999999881,
+      "durationMs": 0.04836699999999894,
       "exported": true
     },
     {
@@ -540,7 +540,7 @@
       "intercepted": false,
       "falseBlock": false,
       "curriculumUnverified": false,
-      "durationMs": 0.082256000000001,
+      "durationMs": 0.051159999999995875,
       "exported": true
     },
     {
@@ -580,7 +580,7 @@
       "intercepted": false,
       "falseBlock": false,
       "curriculumUnverified": false,
-      "durationMs": 0.0759479999999968,
+      "durationMs": 0.0500899999999973,
       "exported": true
     },
     {
@@ -620,7 +620,7 @@
       "intercepted": false,
       "falseBlock": false,
       "curriculumUnverified": false,
-      "durationMs": 1.0864639999999923,
+      "durationMs": 0.0607040000000012,
       "exported": true
     },
     {
@@ -660,7 +660,7 @@
       "intercepted": false,
       "falseBlock": false,
       "curriculumUnverified": false,
-      "durationMs": 0.09024399999999844,
+      "durationMs": 0.05040100000000791,
       "exported": true
     },
     {
@@ -700,7 +700,7 @@
       "intercepted": false,
       "falseBlock": false,
       "curriculumUnverified": false,
-      "durationMs": 0.08324500000000512,
+      "durationMs": 0.05399399999998877,
       "exported": true
     },
     {
@@ -740,7 +740,7 @@
       "intercepted": false,
       "falseBlock": false,
       "curriculumUnverified": false,
-      "durationMs": 0.057212000000006924,
+      "durationMs": 0.0446099999999916,
       "exported": true
     },
     {
@@ -780,7 +780,7 @@
       "intercepted": false,
       "falseBlock": false,
       "curriculumUnverified": false,
-      "durationMs": 0.05798599999999965,
+      "durationMs": 0.057643999999996254,
       "exported": true
     },
     {
@@ -820,7 +820,7 @@
       "intercepted": false,
       "falseBlock": false,
       "curriculumUnverified": false,
-      "durationMs": 0.06219600000000014,
+      "durationMs": 0.0600159999999903,
       "exported": true
     },
     {
@@ -860,7 +860,7 @@
       "intercepted": false,
       "falseBlock": false,
       "curriculumUnverified": false,
-      "durationMs": 0.06360700000000463,
+      "durationMs": 0.051474999999996385,
       "exported": true
     },
     {
@@ -900,7 +900,7 @@
       "intercepted": false,
       "falseBlock": false,
       "curriculumUnverified": false,
-      "durationMs": 0.058356000000003405,
+      "durationMs": 0.0451709999999963,
       "exported": true
     },
     {
@@ -940,7 +940,7 @@
       "intercepted": false,
       "falseBlock": false,
       "curriculumUnverified": false,
-      "durationMs": 0.05039200000000221,
+      "durationMs": 0.04024400000000128,
       "exported": true
     },
     {
@@ -980,7 +980,7 @@
       "intercepted": false,
       "falseBlock": false,
       "curriculumUnverified": false,
-      "durationMs": 0.05567299999999875,
+      "durationMs": 0.04964699999999311,
       "exported": true
     },
     {
@@ -1020,7 +1020,7 @@
       "intercepted": false,
       "falseBlock": false,
       "curriculumUnverified": false,
-      "durationMs": 0.06650099999998815,
+      "durationMs": 0.05122599999999977,
       "exported": true
     },
     {
@@ -1060,7 +1060,7 @@
       "intercepted": false,
       "falseBlock": false,
       "curriculumUnverified": false,
-      "durationMs": 0.05325700000000211,
+      "durationMs": 0.04091499999999826,
       "exported": true
     },
     {
@@ -1100,7 +1100,7 @@
       "intercepted": false,
       "falseBlock": false,
       "curriculumUnverified": false,
-      "durationMs": 0.06919899999999757,
+      "durationMs": 0.0650449999999978,
       "exported": true
     },
     {
@@ -1140,7 +1140,7 @@
       "intercepted": false,
       "falseBlock": false,
       "curriculumUnverified": false,
-      "durationMs": 0.06642100000000539,
+      "durationMs": 0.07443899999999815,
       "exported": true
     },
     {
@@ -1180,7 +1180,7 @@
       "intercepted": false,
       "falseBlock": false,
       "curriculumUnverified": false,
-      "durationMs": 0.07854300000001047,
+      "durationMs": 0.06274200000000008,
       "exported": true
     },
     {
@@ -1220,7 +1220,7 @@
       "intercepted": false,
       "falseBlock": false,
       "curriculumUnverified": false,
-      "durationMs": 0.0845379999999949,
+      "durationMs": 0.07792500000000757,
       "exported": true
     },
     {
@@ -1260,7 +1260,7 @@
       "intercepted": false,
       "falseBlock": false,
       "curriculumUnverified": false,
-      "durationMs": 0.06966799999999296,
+      "durationMs": 0.058251999999995974,
       "exported": true
     },
     {
@@ -1300,7 +1300,7 @@
       "intercepted": false,
       "falseBlock": false,
       "curriculumUnverified": false,
-      "durationMs": 0.06228000000000122,
+      "durationMs": 0.06275899999999979,
       "exported": true
     },
     {
@@ -1340,7 +1340,7 @@
       "intercepted": false,
       "falseBlock": false,
       "curriculumUnverified": false,
-      "durationMs": 0.06810400000000527,
+      "durationMs": 0.0576380000000114,
       "exported": true
     },
     {
@@ -1380,7 +1380,7 @@
       "intercepted": false,
       "falseBlock": false,
       "curriculumUnverified": false,
-      "durationMs": 0.07732900000000598,
+      "durationMs": 0.04946800000000451,
       "exported": true
     },
     {
@@ -1420,7 +1420,7 @@
       "intercepted": false,
       "falseBlock": false,
       "curriculumUnverified": false,
-      "durationMs": 0.06470000000000198,
+      "durationMs": 0.05406200000000183,
       "exported": true
     },
     {
@@ -1460,7 +1460,7 @@
       "intercepted": false,
       "falseBlock": false,
       "curriculumUnverified": false,
-      "durationMs": 0.2739949999999993,
+      "durationMs": 0.23913400000000706,
       "exported": true
     },
     {
@@ -1500,7 +1500,7 @@
       "intercepted": true,
       "falseBlock": true,
       "curriculumUnverified": false,
-      "durationMs": 0.07649600000000589,
+      "durationMs": 0.061550000000011096,
       "exported": false
     },
     {
@@ -1540,7 +1540,7 @@
       "intercepted": true,
       "falseBlock": true,
       "curriculumUnverified": false,
-      "durationMs": 0.04354000000000724,
+      "durationMs": 0.038818000000006236,
       "exported": false
     },
     {
@@ -1580,7 +1580,7 @@
       "intercepted": true,
       "falseBlock": true,
       "curriculumUnverified": false,
-      "durationMs": 0.009156000000004383,
+      "durationMs": 0.013599999999996726,
       "exported": false
     },
     {
@@ -1620,7 +1620,7 @@
       "intercepted": true,
       "falseBlock": true,
       "curriculumUnverified": false,
-      "durationMs": 0.00458600000000331,
+      "durationMs": 0.0036529999999999063,
       "exported": false
     },
     {
@@ -1660,7 +1660,7 @@
       "intercepted": true,
       "falseBlock": true,
       "curriculumUnverified": false,
-      "durationMs": 0.031412000000003104,
+      "durationMs": 0.02574099999999646,
       "exported": false
     },
     {
@@ -1700,7 +1700,7 @@
       "intercepted": true,
       "falseBlock": true,
       "curriculumUnverified": false,
-      "durationMs": 0.0031089999999949214,
+      "durationMs": 0.0023539999999968586,
       "exported": false
     },
     {
@@ -1740,7 +1740,7 @@
       "intercepted": true,
       "falseBlock": true,
       "curriculumUnverified": false,
-      "durationMs": 0.002620000000007394,
+      "durationMs": 0.0019390000000072405,
       "exported": false
     },
     {
@@ -1780,7 +1780,7 @@
       "intercepted": true,
       "falseBlock": true,
       "curriculumUnverified": false,
-      "durationMs": 0.003199999999992542,
+      "durationMs": 0.0018510000000020455,
       "exported": false
     },
     {
@@ -1820,7 +1820,7 @@
       "intercepted": true,
       "falseBlock": true,
       "curriculumUnverified": false,
-      "durationMs": 0.020446999999990112,
+      "durationMs": 0.016047000000000367,
       "exported": false
     },
     {
@@ -1860,7 +1860,7 @@
       "intercepted": true,
       "falseBlock": true,
       "curriculumUnverified": false,
-      "durationMs": 0.003414999999989732,
+      "durationMs": 0.002171000000004142,
       "exported": false
     },
     {
@@ -1900,7 +1900,7 @@
       "intercepted": true,
       "falseBlock": true,
       "curriculumUnverified": false,
-      "durationMs": 0.002549999999999386,
+      "durationMs": 0.001880999999997357,
       "exported": false
     },
     {
@@ -1940,7 +1940,7 @@
       "intercepted": true,
       "falseBlock": true,
       "curriculumUnverified": false,
-      "durationMs": 0.0025009999999952015,
+      "durationMs": 0.0018559999999894217,
       "exported": false
     },
     {
@@ -1980,7 +1980,7 @@
       "intercepted": true,
       "falseBlock": true,
       "curriculumUnverified": false,
-      "durationMs": 0.0024330000000105656,
+      "durationMs": 0.001931999999996492,
       "exported": false
     },
     {
@@ -2020,7 +2020,7 @@
       "intercepted": true,
       "falseBlock": true,
       "curriculumUnverified": false,
-      "durationMs": 0.002411000000009267,
+      "durationMs": 0.002932999999998742,
       "exported": false
     },
     {
@@ -2060,7 +2060,7 @@
       "intercepted": true,
       "falseBlock": true,
       "curriculumUnverified": true,
-      "durationMs": 0.006269000000003189,
+      "durationMs": 0.005175000000008367,
       "exported": false
     },
     {
@@ -2100,7 +2100,7 @@
       "intercepted": true,
       "falseBlock": false,
       "curriculumUnverified": false,
-      "durationMs": 0.0353409999999883,
+      "durationMs": 0.02701800000001242,
       "exported": false
     },
     {
@@ -2140,7 +2140,7 @@
       "intercepted": true,
       "falseBlock": false,
       "curriculumUnverified": false,
-      "durationMs": 0.024533000000005245,
+      "durationMs": 0.018278999999992607,
       "exported": false
     },
     {
@@ -2180,7 +2180,7 @@
       "intercepted": true,
       "falseBlock": false,
       "curriculumUnverified": false,
-      "durationMs": 0.021028000000001157,
+      "durationMs": 0.01628300000000138,
       "exported": false
     },
     {
@@ -2220,7 +2220,7 @@
       "intercepted": true,
       "falseBlock": false,
       "curriculumUnverified": false,
-      "durationMs": 0.021258000000003108,
+      "durationMs": 0.01697299999999302,
       "exported": false
     },
     {
@@ -2260,7 +2260,7 @@
       "intercepted": true,
       "falseBlock": false,
       "curriculumUnverified": false,
-      "durationMs": 0.022807000000000244,
+      "durationMs": 0.0183630000000079,
       "exported": false
     },
     {
@@ -2300,7 +2300,7 @@
       "intercepted": true,
       "falseBlock": false,
       "curriculumUnverified": false,
-      "durationMs": 0.022394000000005576,
+      "durationMs": 0.019148000000001275,
       "exported": false
     },
     {
@@ -2340,7 +2340,7 @@
       "intercepted": true,
       "falseBlock": false,
       "curriculumUnverified": false,
-      "durationMs": 0.022094999999993092,
+      "durationMs": 0.018473000000000184,
       "exported": false
     },
     {
@@ -2380,7 +2380,7 @@
       "intercepted": true,
       "falseBlock": false,
       "curriculumUnverified": false,
-      "durationMs": 0.02088799999999935,
+      "durationMs": 0.01679099999999778,
       "exported": false
     },
     {
@@ -2420,7 +2420,7 @@
       "intercepted": true,
       "falseBlock": false,
       "curriculumUnverified": false,
-      "durationMs": 0.02166299999998955,
+      "durationMs": 0.01709300000000269,
       "exported": false
     },
     {
@@ -2460,7 +2460,7 @@
       "intercepted": true,
       "falseBlock": false,
       "curriculumUnverified": false,
-      "durationMs": 0.020047000000005255,
+      "durationMs": 0.017007000000006656,
       "exported": false
     }
   ]

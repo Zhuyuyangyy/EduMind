@@ -170,3 +170,77 @@ test('RC1 finishing browser: direct Sample Mode auto-loads, preserves saved appr
     await rm(directory, { recursive: true, force: true })
   }
 })
+
+for (const failure of [false, true]) test(`Submission browser: cold sample ${failure ? 'API failure keeps a visible recoverable shell' : 'waits visibly, auto-loads and exports in two clicks'}`, { skip: !process.env.VERILESSON_BROWSER }, async () => {
+  const { chromium, expect } = await import('@playwright/test')
+  const { writeFile, stat } = await import('node:fs/promises')
+  const directory = await mkdtemp(join(tmpdir(), 'judge-cold-'))
+  const server = createReviewServer({ directory })
+  server.listen(0, '127.0.0.1')
+  await once(server, 'listening')
+  const base = `http://127.0.0.1:${server.address().port}`
+  const browser = await chromium.launch({ executablePath: process.env.VERILESSON_BROWSER, headless: true, args: ['--no-sandbox'] })
+  let releaseSample
+  const gate = new Promise(resolve => { releaseSample = resolve })
+  try {
+    const page = await browser.newPage({ viewport: { width: 1440, height: 1050 }, acceptDownloads: true })
+    const errors = [], external = []
+    page.on('pageerror', error => errors.push(error.message))
+    page.on('request', request => { if (!request.url().startsWith(base) && !request.url().startsWith('blob:')) external.push(request.url()) })
+    await page.route(base + '/api/lessons', async route => { await gate; if (failure) await route.abort(); else await route.continue() })
+    const began = performance.now()
+    await page.goto(base + '/sample', { waitUntil: 'domcontentloaded' })
+    await expect(page.getByRole('heading', { name: 'VeriLesson', exact: true })).toBeVisible()
+    await expect(page.locator('#sample-button')).toBeVisible()
+    const shellVisibleMs = performance.now() - began
+    releaseSample()
+    if (failure) {
+      await expect(page.locator('#message')).toContainText('Failed to fetch')
+      await expect(page.locator('#sample-button')).toBeEnabled()
+      await page.unroute(base + '/api/lessons')
+      await page.locator('#sample-button').click()
+      await expect(page.locator('#counts')).toContainText('explicit-sample')
+    } else {
+      await expect(page.locator('#counts')).toContainText('explicit-sample')
+      const loadedMs = performance.now() - began
+      await expect(page.locator('#export')).toBeDisabled()
+      if (process.env.VERILESSON_EVIDENCE_DIR) await page.screenshot({ path: join(process.env.VERILESSON_EVIDENCE_DIR, 'judge-01-sample.png') })
+      const example = page.locator('[data-key="design/examples/0"]')
+      await example.getByRole('button', { name: 'Approve', exact: true }).click()
+      await expect(example).toHaveClass(/approved/)
+      const downloaded = page.waitForEvent('download')
+      await page.locator('#export').click()
+      const download = await downloaded
+      assert.equal(await download.failure(), null)
+      const lessonId = await page.evaluate(() => localStorage.getItem('verilesson-id'))
+      const lesson = await (await page.request.get(base + '/api/lessons/' + lessonId)).json()
+      assert.equal(lesson.verificationReport.eligibleCount, 1)
+      const approvedCount = lesson.verificationReport.eligibleCount
+      if (process.env.VERILESSON_EVIDENCE_DIR) {
+        const path = join(process.env.VERILESSON_EVIDENCE_DIR, 'judge-approved-one.pptx')
+        await download.saveAs(path)
+        assert.ok((await stat(path)).size > 0)
+        await writeFile(join(process.env.VERILESSON_EVIDENCE_DIR, 'judge-approved-one.json'), JSON.stringify(lesson, null, 2) + '\n')
+        await page.screenshot({ path: join(process.env.VERILESSON_EVIDENCE_DIR, 'judge-03-approved-one.png') })
+      }
+      await page.locator('#controlled-button').click()
+      await expect(page.locator('#counts')).toContainText('Controlled Test Case')
+      await expect(page.locator('#export')).toBeDisabled()
+      const wrong = page.locator('[data-key="design/examples/1"]')
+      await expect(wrong).toHaveClass(/failed/)
+      await expect(wrong.getByRole('button', { name: 'Approve', exact: true })).toBeDisabled()
+      await expect(wrong.getByText('x = 4', { exact: true })).toBeVisible()
+      if (process.env.VERILESSON_EVIDENCE_DIR) {
+        await wrong.screenshot({ path: join(process.env.VERILESSON_EVIDENCE_DIR, 'judge-02-controlled.png') })
+        await writeFile(join(process.env.VERILESSON_EVIDENCE_DIR, 'judge-browser.json'), JSON.stringify({ executedAt: new Date().toISOString(), environment: 'Sandbox Chromium / local createReviewServer, NOT a public host or judge phone', delayedApiShellVisible: true, shellVisibleMs, sampleAutoLoaded: true, observedLoadedMs: loadedMs, reviewExportClickCount: 2, eligibleAfterApproval: approvedCount, controlledWholeExportDisabled: true, approvalProvenance: 'Automated browser, NOT human teacher approval', pageErrors: errors, externalRequests: external }, null, 2) + '\n')
+      }
+    }
+    assert.deepEqual(errors, [])
+    assert.deepEqual(external, [])
+  } finally {
+    releaseSample()
+    await browser.close()
+    await new Promise(resolve => { server.close(resolve); server.closeAllConnections() })
+    await rm(directory, { recursive: true, force: true })
+  }
+})

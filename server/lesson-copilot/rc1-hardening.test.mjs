@@ -40,8 +40,7 @@ function slideText(buffer) {
 test('RC1 evidence: empty/placeholder/unsafe endpoint configuration is not model readiness', () => {
   assert.equal(modelReadiness({}).ready, false)
   assert.equal(modelReadiness({ LLM_API_KEY: '<your-key>', LLM_API_URL: '<endpoint>', LLM_MODEL: '<model>' }).ready, false)
-  for (const endpoint of ['not a URL', 'http://external.invalid/chat', 'https://user:pass@external.invalid/chat', 'https://external.invalid/chat?key=secret']) assert.equal(modelReadiness({ LLM_API_KEY: 'fixture-key', LLM_API_URL: endpoint, LLM_MODEL: 'fixture-model' }).ready, false)
-  assert.equal(modelReadiness({ LLM_API_KEY: 'fixture-key', LLM_API_URL: 'http://127.0.0.1:1/chat', LLM_MODEL: 'fixture-model' }).ready, true)
+  for (const endpoint of ['not a URL', 'http://external.invalid/chat', 'https://user:pass@external.invalid/chat', 'https://external.invalid/chat?key=secret', 'http://127.0.0.1:1/chat']) assert.equal(modelReadiness({ LLM_API_KEY: 'fixture-key', LLM_API_URL: endpoint, LLM_MODEL: 'fixture-model' }).ready, false)
 })
 
 test('RC1 evidence: no-key one-command run is explicitly Sample, never a live result or teacher evidence', async t => {
@@ -181,5 +180,72 @@ test('RC1 PPTX: CJK long-cell pagination reserves taller fallback-font line boxe
     const lines = Math.max(...page.rows.map(row => estimateLines(row.text, 10.5, 6.13 - 0.12 + 0.2)))
     assert.ok(page.height >= lines * 10.5 * 1.6 / 72, 'CJK line-height safety margin was lost')
     assert.ok(page.height <= 5.45)
+  }
+})
+
+for (const endpoint of ['https://localhost/chat', 'https://localhost./chat', 'https://127.0.0.1/chat', 'https://[::1]/chat', 'https://10.1.2.3/chat', 'https://fixture.invalid/chat', 'https://fixture.test/chat', 'https://example.com/chat']) test(`Submission evidence: fixture endpoint ${endpoint} cannot qualify as a real-provider configuration`, () => {
+  const readiness = modelReadiness({ LLM_API_KEY: 'fixture-not-real', LLM_API_URL: endpoint, LLM_MODEL: 'fixture-model' })
+  assert.equal(readiness.ready, false)
+  assert.equal(readiness.endpointPresent, false)
+  assert.ok(!JSON.stringify(readiness).includes('fixture-not-real'))
+})
+
+test('Submission evidence: two CLI reruns isolate artifacts and cannot return a green live result for Sample Mode', async t => {
+  const store = await withStore(t)
+  const env = { PATH: process.env.PATH, VERILESSON_E2E_DIR: store.directory }
+  const runs = Array.from({ length: 2 }, () => spawnSync(process.execPath, ['server/lesson-copilot/evidence-e2e.mjs', '--sample'], { encoding: 'utf8', env }))
+  const summaries = runs.map(result => { assert.equal(result.status, 2, result.stderr); return JSON.parse(result.stdout) })
+  assert.notEqual(summaries[0].evidenceDirectory, summaries[1].evidenceDirectory)
+  for (const summary of summaries) {
+    assert.equal(summary.liveAcceptance.passed, false)
+    assert.equal(summary.realModel.status, 'Not run')
+    assert.deepEqual(JSON.parse(await readFile(join(summary.evidenceDirectory, 'summary.json'), 'utf8')), summary)
+    assert.equal(JSON.parse(await readFile(join(summary.evidenceDirectory, '01-generated.json'), 'utf8')).verificationReport.eligibleCount, 0)
+  }
+})
+
+test('Submission evidence: optional screenshot failure preserves generation summary without manual or live acceptance', async t => {
+  const store = await withStore(t)
+  const summary = await runEvidenceE2E({ directory: store.directory, sample: true, screenshots: join(store.directory, 'nonexistent-chromium') })
+  assert.match(summary.screenshots.status, /^Failed/)
+  assert.equal(summary.liveAcceptance.passed, false)
+  assert.match(summary.humanTeacherApproval, /Pending/)
+  assert.deepEqual(JSON.parse(await readFile(join(store.directory, 'summary.json'), 'utf8')), summary)
+})
+
+for (const [problem, solution] of [
+  ['Solve: x*x = 4', 'x = 2'],
+  ['Solve: x - x = 0', 'x = 0'],
+  ['Solve: 0*x = 1', 'x = 1'],
+  ['Solve: x/0 = 1', 'x = 0'],
+  ['Solve: x + y = 4', 'x = 2'],
+  ['Solve: 2*x = 4', 'x = 2; x = 999'],
+]) test(`Submission gate: ambiguous or unsupported displayed content stays blocked (${problem}; ${solution})`, async t => {
+  const store = await withStore(t)
+  let lesson = await store.create({ language: 'en' })
+  const key = 'design/examples/0'
+  lesson = act(store, lesson, key, 'edit', { problem, solution })
+  assert.equal(row(lesson, key).status, 'unverified')
+  assert.equal(row(lesson, key).eligible, false)
+  assert.throws(() => act(store, lesson, key, 'approve'), /must pass/)
+  assert.ok(!slideText((await exportLessonPptx(lesson.sources)).buffer).includes(problem))
+})
+
+test('Submission gate: invalid edits, cross-item fingerprints and stale actions leave persisted history/version unchanged', async t => {
+  const store = await withStore(t)
+  const lesson = await store.create({ language: 'en' })
+  const key = 'design/examples/0'
+  const before = await readFile(store.path(lesson.id), 'utf8')
+  for (const changes of [null, [], {}, { review: { status: 'approved' } }, { check: { solution: 999 } }, { curriculumIds: [17] }, { durationMin: Infinity }, { solution: ' ' }, { solution: 'x'.repeat(20001) }]) {
+    assert.throws(() => act(store, lesson, key, 'edit', changes), /Invalid/)
+    assert.equal(await readFile(store.path(lesson.id), 'utf8'), before)
+  }
+  for (const payload of [
+    { expectedVersion: String(lesson.version), fingerprint: row(lesson, key).fingerprint },
+    { expectedVersion: lesson.version, fingerprint: row(lesson, 'design/examples/1').fingerprint },
+    { expectedVersion: lesson.version, fingerprint: row(lesson, key).fingerprint, action: 'auto-approve' },
+  ]) {
+    assert.throws(() => store.review(lesson.id, { key, action: 'approve', ...payload }))
+    assert.equal(await readFile(store.path(lesson.id), 'utf8'), before)
   }
 })

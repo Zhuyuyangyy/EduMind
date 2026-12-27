@@ -1,66 +1,80 @@
 {
-  "schemaVersion": "rc1-hardening/v1",
-  "date": "2026-12-25",
-  "sourceBranch": "qoder/general-session-dqou4n",
-  "sourceCommit": "240c341232b9a41ab7a7097fdd826716e5f85d65",
-  "outcomeBranch": "qoder/general-session-r41day",
-  "countsProvenance": "Actually executed this session; module count is subset of repository count",
+  "schemaVersion": "submission-hardening/v1",
+  "date": "2026-12-27",
+  "repository": "zhuyuyangyy/edumind",
+  "sourceBranch": "qoder/general-session-r41day",
+  "sourceCommit": "8f7a6d636b3b45072a5334c5a3b84763a167ec19",
+  "baselineCommit": "240c341232b9a41ab7a7097fdd826716e5f85d65",
+  "sourceMatchesPreviousDelivery": true,
+  "baselineIsAncestor": true,
+  "outcomeBranch": "qoder/general-session-g171ah",
+  "remoteProtectedBefore": {
+    "main": "a3b2c2fc76e1615ee95aea4cb45172e8ced9e69a",
+    "feat/lesson-copilot": "5e98d5b51733e3b33a36bff392b0dd301e856c4b"
+  },
+  "sourceAheadOfProtected": {
+    "main": 13,
+    "feat/lesson-copilot": 10
+  },
+  "previousCountsProvenance": "User-supplied/inherited 139 repository,121 module,build0; NOT this pass",
+  "countsProvenance": "Parsed from this pass executed logs; module is subset, not additive",
   "repositoryTests": {
-    "tests": 139,
-    "pass": 139,
+    "tests": 158,
+    "pass": 158,
     "fail": 0,
     "skipped": 0,
     "cancelled": 0,
     "todo": 0
   },
   "moduleTests": {
-    "tests": 121,
-    "pass": 121,
+    "tests": 140,
+    "pass": 140,
     "fail": 0,
     "skipped": 0,
     "cancelled": 0,
     "todo": 0
   },
-  "initialBoundaryRun": {
-    "tests": 15,
-    "pass": 14,
-    "fail": 1,
-    "skipped": 0,
-    "cancelled": 0,
-    "todo": 0
-  },
-  "firstRepositoryRun": {
-    "tests": 138,
-    "pass": 138,
+  "focusedTests": {
+    "tests": 40,
+    "pass": 40,
     "fail": 0,
     "skipped": 0,
     "cancelled": 0,
     "todo": 0
   },
   "build": {
-    "status": "Passed",
     "exitCode": 0,
     "log": "build-final.log",
     "warnings": "Existing Browserslist data and large chunks"
   },
   "realModel": {
     "status": "Not run",
-    "keyPresent": false,
-    "endpointPresent": false,
-    "modelPresent": false,
+    "readiness": {
+      "keyPresent": false,
+      "endpointPresent": false,
+      "modelPresent": false,
+      "ready": false,
+      "endpointReachability": "Not checked; configuration is not live-model evidence. Operator must confirm an authorized real provider, not a transport fixture."
+    },
     "e2eExitCode": 2,
-    "evidence": "e2e/summary.json"
+    "acceptedLiveComponents": [],
+    "liveAcceptance": {
+      "passed": false,
+      "scope": "Both generators live, persisted independent checks and at least one eligible answer item from each in harness export; NOT model accuracy, human approval or verified provider identity"
+    },
+    "evidence": "e2e-summary.json"
   },
   "benchmark": {
     "natural": {
       "status": "Planned",
-      "questionCount": null,
+      "observedQuestionCount": null,
       "accuracy": null,
-      "naturalErrors": null
+      "naturalErrors": null,
+      "cost": null
     },
     "controlledRealModel": {
       "status": "Planned",
-      "questionCount": null
+      "observedQuestionCount": null
     },
     "executedOfflineFixture": {
       "rawFixture": {
@@ -88,103 +102,88 @@
     }
   },
   "judge": {
-    "httpHealth": "Passed locally",
+    "httpHealth": "Passed locally, independent detached Node service on0.0.0.0:4318",
     "browser": {
-      "executedAt": "2026-12-25T13:09:01.269Z",
-      "environment": "Sandbox Chromium, not judge phone or public gateway",
+      "executedAt": "2026-12-27T09:34:53.641Z",
+      "environment": "Sandbox Chromium / local createReviewServer, NOT a public host or judge phone",
+      "delayedApiShellVisible": true,
+      "shellVisibleMs": 119.54564600000049,
       "sampleAutoLoaded": true,
-      "coldLoadObservedMs": 200.54115000000002,
+      "observedLoadedMs": 239.17568200000096,
       "reviewExportClickCount": 2,
       "eligibleAfterApproval": 1,
-      "approvalProvenance": "Automated browser clicked the ordinary teacher controls, NOT human approval",
       "controlledWholeExportDisabled": true,
+      "approvalProvenance": "Automated browser, NOT human teacher approval",
       "pageErrors": [],
-      "externalRequests": [],
-      "nativeExportExclusionsChecked": [
-        "E2",
-        "E3",
-        "E4",
-        "HW-B1",
-        "PRE-1",
-        "x = 999"
-      ],
-      "nativeExportE1Present": true
+      "externalRequests": []
     },
-    "docker": "Pending — unavailable",
-    "publicGateway": "Pending — not verified"
+    "detachedServiceBrowser": {
+      "executedAt": "2026-12-27T09:30:14.435Z",
+      "service": "Detached review-server.mjs on 0.0.0.0:4318, locally checked only",
+      "sampleAutoLoaded": true,
+      "observedLoadedMs": 153.39722900000004,
+      "reviewExportClickCount": 2,
+      "approvalPersistsOnReload": true,
+      "pageErrors": [],
+      "approvalProvenance": "Automated browser, NOT human teacher approval",
+      "publicGateway": "Pending"
+    },
+    "docker": "Pending: Docker unavailable; static target/health/non-root/persistence contract only",
+    "publicGateway": "Pending: not verified"
   },
   "pptx": {
-    "schemaVersion": "rc1-pptx-checks/v1",
+    "schemaVersion": "submission-pptx-evidence/v1",
     "checks": [
       {
         "language": "en",
-        "status": "Pass — executed ZIP/XML/LibreOffice PDF checks",
-        "bytes": 198913,
-        "xmlPartsParsed": 220,
-        "unresolvedInternalRelationships": [],
+        "status": "Passed ZIP/XML/native cell reconstruction/LibreOffice PDF smoke",
         "slides": 51,
         "pdfPages": 51,
         "nativeMappingTables": 23,
-        "nativeRowsWithContinuations": 85,
-        "repeatedHeaders": "Pass",
-        "allMappingCellsLosslessInPptx": "Pass",
-        "pdfAll40RowMarkersAndLongEnd": "Pass",
+        "xmlPartsParsed": 220,
+        "unresolvedRelationships": [],
+        "allNativeMappingCellsLossless": true,
+        "repeatedHeaders": true,
+        "pdf40RowMarkersAndLongEnd": true,
         "pdfWordsOutsidePage": [],
-        "limitedMappingCellBottomPt": 444.6848,
-        "tableMaxHeightEMU": 4913185,
-        "splitWarnings": [
-          {
-            "code": "table-row-split",
-            "rowIndex": 0,
-            "parts": 11,
-            "message": "Table row 1 split into 11 continuation rows; all cell text preserved"
-          }
-        ],
-        "visualScope": "Only selected pages visually inspected; not all-page typography certification",
+        "font": "Microsoft YaHei declared, not embedded; actual system fallback and editor metrics require visual verification",
         "powerPointActualDevice": "Pending",
-        "wpsActualDevice": "Pending"
+        "wpsActualDevice": "Pending",
+        "visualScope": "Selected mapping pages only; bounds do not certify all glyphs or absence of overlap"
       },
       {
         "language": "zh",
-        "status": "Pass — executed ZIP/XML/LibreOffice PDF checks",
-        "bytes": 168339,
-        "xmlPartsParsed": 180,
-        "unresolvedInternalRelationships": [],
+        "status": "Passed ZIP/XML/native cell reconstruction/LibreOffice PDF smoke",
         "slides": 41,
         "pdfPages": 41,
         "nativeMappingTables": 16,
-        "nativeRowsWithContinuations": 81,
-        "repeatedHeaders": "Pass",
-        "allMappingCellsLosslessInPptx": "Pass",
-        "pdfAll40RowMarkersAndLongEnd": "Pass",
+        "xmlPartsParsed": 180,
+        "unresolvedRelationships": [],
+        "allNativeMappingCellsLossless": true,
+        "repeatedHeaders": true,
+        "pdf40RowMarkersAndLongEnd": true,
         "pdfWordsOutsidePage": [],
-        "limitedMappingCellBottomPt": 461.0688,
-        "tableMaxHeightEMU": 4913185,
-        "splitWarnings": [
-          {
-            "code": "table-row-split",
-            "rowIndex": 0,
-            "parts": 7,
-            "message": "Table row 1 split into 7 continuation rows; all cell text preserved"
-          }
-        ],
-        "visualScope": "Only selected pages visually inspected; not all-page typography certification",
+        "font": "Microsoft YaHei declared, not embedded; actual system fallback and editor metrics require visual verification",
         "powerPointActualDevice": "Pending",
-        "wpsActualDevice": "Pending"
+        "wpsActualDevice": "Pending",
+        "visualScope": "Selected mapping pages only; bounds do not certify all glyphs or absence of overlap"
       }
-    ]
+    ],
+    "judgeApprovedOnlyNativeExport": "E1 present; E2/E3/E4/HW-B1/PRE-1/x=999 absent",
+    "provenance": "Synthetic fixtures and automated browser/harness approval, NOT human teacher approval"
   },
-  "whitelistSha256": "cfafa962088a3774207a5be6bfa7c869286a126d2dcab87233d146f685c30f5a",
+  "newRegressionTestCount": 19,
   "pending": [
-    "Real external-model E2E",
-    "Natural/controlled real-model 50-question benchmark and reference peer review",
-    "Human teacher review and Mason manual screenshot acceptance",
-    "Docker container/volume/restart",
-    "PowerPoint/WPS actual-device edit-save and full typography/font/print",
-    "Public HTTPS/proxy/secure cookies/actual phone/Preview gateway",
+    "Authorized real external-model E2E and provider provenance/spend permission",
+    "Mason manual three screenshots and human teacher approval",
+    "Natural/controlled real-model50 questions and reference peer review",
+    "Docker build/container/non-root volume/restart",
+    "Public HTTPS/proxy/Secure cookies/judge phone/Preview",
+    "PowerPoint/WPS actual-device edit-save-font-print and all-page layout",
     "15 correct unsupported fixture questions",
-    "CCSS source concern, licence and teaching alignment review",
-    "Hong Kong concurrent-entry rules and Best Youth eligibility",
+    "CCSS17-clause source concern/licensing/teaching alignment",
+    "Dubai/HongKong concurrent entry and Best Youth eligibility",
     "Pricing/user/market/revenue validation"
-  ]
+  ],
+  "whitelistSha256": "cfafa962088a3774207a5be6bfa7c869286a126d2dcab87233d146f685c30f5a"
 }

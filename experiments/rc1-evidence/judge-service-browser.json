@@ -1,0 +1,11 @@
+{
+  "executedAt": "2026-12-27T09:30:14.435Z",
+  "service": "Detached review-server.mjs on 0.0.0.0:4318, locally checked only",
+  "sampleAutoLoaded": true,
+  "observedLoadedMs": 153.39722900000004,
+  "reviewExportClickCount": 2,
+  "approvalPersistsOnReload": true,
+  "pageErrors": [],
+  "approvalProvenance": "Automated browser, NOT human teacher approval",
+  "publicGateway": "Pending"
+}

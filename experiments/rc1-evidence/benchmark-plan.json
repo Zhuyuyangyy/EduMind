@@ -1,0 +1,58 @@
+{
+  "schemaVersion": "verilesson-separated-model-benchmark-plan/v1",
+  "updatedAt": "2026-12-27",
+  "status": "Planned",
+  "executed": false,
+  "corpus": "server/lesson-copilot/benchmark-cases-v0.1.json",
+  "plannedNaturalQuestionCount": 50,
+  "observedNaturalQuestionCount": null,
+  "observedNaturalAccuracy": null,
+  "observedNaturalErrors": null,
+  "observedProviderCost": null,
+  "referencePeerReview": "Pending; hand-encoded reference corpus is not independent peer review",
+  "preconditions": [
+    "Owner confirms an existing authorized real provider, usage permission and any already-authorized spend; no registration/card binding/new payment",
+    "Independent reference review, corpus SHA256 and run settings frozen before generation",
+    "Synthetic questions only; no students, real keys or private endpoint links in committed evidence",
+    "Record provider/model/settings and request timestamps privately; redact secrets before publication"
+  ],
+  "arms": {
+    "natural": {
+      "status": "Planned",
+      "executed": false,
+      "artifactNamespace": "natural/",
+      "rules": [
+        "Run the unchanged 50-question corpus against the authorized real model first",
+        "Preserve original model outputs and safe request metadata immutably with SHA256",
+        "Do not repair answers, inject errors or replace refusals/timeouts with templates",
+        "Report missing/fallback/error responses separately; never count them as live accepted outputs",
+        "Calculate natural correctness, gate interceptions, false blocks and incorrect exports only from observed original outputs",
+        "Teacher review remains manual evidence; harness approval must be labelled automated"
+      ]
+    },
+    "controlled": {
+      "status": "Planned",
+      "executed": false,
+      "artifactNamespace": "controlled/",
+      "plannedInjectionQuestionCount": 10,
+      "observedQuestionCount": null,
+      "rules": [
+        "Only after preserving natural outputs, copy selected output records into a separate controlled namespace",
+        "Record source-output hash, case ID, injection field and before/after value",
+        "Label each deliberately changed answer controlled-injection / not-natural",
+        "Use the same independent verification/export gates; report controlled statistics separately",
+        "Never mix controlled detections into natural model error rate, model accuracy or provider-cost claims"
+      ]
+    }
+  },
+  "existingOfflineRegression": {
+    "status": "Executed separately; NOT real-model evidence",
+    "rawFixtureCount": 50,
+    "controlledInjectionCount": 10,
+    "artifact": "experiments/rc1-evidence/benchmark-fixture.json",
+    "source": "Hand-encoded offline outputs; controlled clones are explicitly injected",
+    "unsupportedCorrectQuestions": 15
+  },
+  "runnerBoundary": "npm run lesson:benchmark executes offline fixtures only. npm run lesson:e2e tests a single lesson, not this 50-question model benchmark. This plan is not execution evidence.",
+  "stopRule": "Missing model/permission/reference prerequisites => Planned/Pending. Never run a mock and report it as natural real-model evidence."
+}

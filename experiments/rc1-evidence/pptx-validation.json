@@ -1,0 +1,41 @@
+{
+  "schemaVersion": "submission-pptx-evidence/v1",
+  "checks": [
+    {
+      "language": "en",
+      "status": "Passed ZIP/XML/native cell reconstruction/LibreOffice PDF smoke",
+      "slides": 51,
+      "pdfPages": 51,
+      "nativeMappingTables": 23,
+      "xmlPartsParsed": 220,
+      "unresolvedRelationships": [],
+      "allNativeMappingCellsLossless": true,
+      "repeatedHeaders": true,
+      "pdf40RowMarkersAndLongEnd": true,
+      "pdfWordsOutsidePage": [],
+      "font": "Microsoft YaHei declared, not embedded; actual system fallback and editor metrics require visual verification",
+      "powerPointActualDevice": "Pending",
+      "wpsActualDevice": "Pending",
+      "visualScope": "Selected mapping pages only; bounds do not certify all glyphs or absence of overlap"
+    },
+    {
+      "language": "zh",
+      "status": "Passed ZIP/XML/native cell reconstruction/LibreOffice PDF smoke",
+      "slides": 41,
+      "pdfPages": 41,
+      "nativeMappingTables": 16,
+      "xmlPartsParsed": 180,
+      "unresolvedRelationships": [],
+      "allNativeMappingCellsLossless": true,
+      "repeatedHeaders": true,
+      "pdf40RowMarkersAndLongEnd": true,
+      "pdfWordsOutsidePage": [],
+      "font": "Microsoft YaHei declared, not embedded; actual system fallback and editor metrics require visual verification",
+      "powerPointActualDevice": "Pending",
+      "wpsActualDevice": "Pending",
+      "visualScope": "Selected mapping pages only; bounds do not certify all glyphs or absence of overlap"
+    }
+  ],
+  "judgeApprovedOnlyNativeExport": "E1 present; E2/E3/E4/HW-B1/PRE-1/x=999 absent",
+  "provenance": "Synthetic fixtures and automated browser/harness approval, NOT human teacher approval"
+}

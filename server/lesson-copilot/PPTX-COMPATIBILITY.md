@@ -1,8 +1,16 @@
 # PPTX compatibility checklist — RC1 candidate
 
-## Evidence-hardening rerun — 2026-12-25
+## Submission-readiness rerun — 2026-12-27
 
-Current, actually executed evidence is in `experiments/rc1-evidence/pptx-structure.json` and the delivered evidence archive. `npm run lesson:compatibility -- <existing-evidence-directory>` reproduces the bilingual synthetic stress decks. No images replace editable PPTX content; approvals are explicitly **automated harness**, not a teacher review.
+Fresh bilingual stress decks were generated and imported using **LibreOffice 7.3.7.2**: **51 English / 41 Chinese PDF pages**, matching the plans, **23 / 16** native mapping tables and **11 / 7** long-row continuations. The tracked `experiments/rc1-evidence/verify-pptx.py` reran ZIP CRC, XML/relationship parsing, repeated headers, exact native table-cell reconstruction, all 40 PDF row markers/LONG-END and page-bound word boxes; all passed. It also checked the judge's ordinary two-click deck contains native E1, excludes E2/E3/E4/HW-B1/PRE-1 and has no `x = 999`. This is synthetic/automated approval evidence only.
+
+English PDF page 28 and Chinese page 25 were rendered and visually inspected: readable selected long tables, no observed footer overlap on those pages. **Not all-page or all-glyph certification.** `fc-match 'Microsoft YaHei'` returned DejaVu Sans; actual Chinese fallback rendering was readable, not proof of YaHei installation. Fonts remain declared, not embedded. LibreOffice's Java warning is retained; conversion completed. **Pending — 待 PowerPoint 实机核:** desktop PowerPoint/WPS open-without-repair, native edit/save/reopen, complete font substitution/continuation/printing checks and human teacher review. No public deployment/phone/Preview claim.
+
+Reproduce after creating an ignored evidence directory, with LibreOffice and Poppler already installed: run `npm run lesson:compatibility -- <directory>`, headless-convert both decks to PDF, run `pdftotext -layout` and `pdftotext -bbox-layout`, then `python3 experiments/rc1-evidence/verify-pptx.py <directory>` with the judge test artifacts included. The delivered archive contains the decks/PDFs/text/bboxes/logs, screenshots and validator. Current structured result is `experiments/rc1-evidence/pptx-validation.json`.
+
+## Previous evidence-hardening pass — 2026-12-25 (historical)
+
+The earlier evidence is retained in Git history and its earlier delivered archive. `npm run lesson:compatibility -- <existing-evidence-directory>` reproduces the bilingual synthetic stress decks. No images replace editable PPTX content; approvals are explicitly **automated harness**, not a teacher review.
 
 An initial LibreOffice render exposed **Chinese long-table/footer overlap** despite lossless XML. The table-only line-height factor was raised from 1.32 to 1.65; pagination now allocates fewer characters per continuation row. The regression test preserves CJK line-box safety and all characters. The archive retains `initial-zh-mapping-footer-overlap.png`, rather than hiding the initial failure.
 

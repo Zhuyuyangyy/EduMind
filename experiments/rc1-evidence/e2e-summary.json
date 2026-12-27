@@ -1,21 +1,22 @@
 {
-  "schemaVersion": "rc1-evidence-e2e/v1",
-  "executedAt": "2026-12-25T13:07:38.413Z",
+  "schemaVersion": "rc1-evidence-e2e/v2",
+  "executedAt": "2026-12-27T09:28:33.663Z",
   "environment": {
     "node": "v22.23.2",
     "platform": "linux"
   },
+  "evidenceDirectory": "/data/workspace/edumind/output/verilesson/submission-evidence/e2e/run-csAfzg",
   "inputProvenance": "Synthetic fixed lesson input, no students",
   "readiness": {
     "keyPresent": false,
     "endpointPresent": false,
     "modelPresent": false,
     "ready": false,
-    "endpointReachability": "Not checked; configuration is not live-model evidence"
+    "endpointReachability": "Not checked; configuration is not live-model evidence. Operator must confirm an authorized real provider, not a transport fixture."
   },
   "realModel": {
     "status": "Not run",
-    "reason": "Missing or placeholder model configuration; Sample Mode explicitly forced",
+    "reason": "Missing, placeholder or fixture model configuration; Sample Mode explicitly forced",
     "acceptedLiveComponents": []
   },
   "generationModes": [
@@ -51,7 +52,11 @@
     "eligibleCount": 44
   },
   "humanTeacherApproval": "Pending — all approvals here are automated harness actions",
-  "durationMs": 1276.114736,
+  "durationMs": 986.162113,
+  "liveAcceptance": {
+    "passed": false,
+    "scope": "Both generators live, persisted independent checks and at least one eligible answer item from each in harness export; NOT model accuracy, human approval or verified provider identity"
+  },
   "screenshots": {
     "status": "Two report screenshots captured; controlled UI screenshot comes from release.test.mjs"
   },
